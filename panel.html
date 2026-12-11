@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - El Cofre Millonario</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #1a472a;
+            color: white;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 30px;
+        }
+        .botonesPrincipales {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        button {
+            padding:15px 20px;
+            border-radius:12px;
+            border:none;
+            font-size:18px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+        .btnVender {
+            background-color:#d48829;
+            color:white;
+        }
+        .btnPagar {
+            background-color:#2e8b57;
+            color:white;
+        }
+        .btnVentas {
+            background-color:#2e8b57;
+            color:white;
+        }
+        .caja {
+            background-color:#0f3320;
+            border-radius:20px;
+            padding:25px;
+            max-width:420px;
+            margin:0 auto;
+        }
+        h2 {
+            color:#ffd700;
+            margin-bottom:20px;
+        }
+        input {
+            width:100%;
+            padding:15px;
+            border-radius:10px;
+            border:none;
+            margin:12px 0;
+            font-size:18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎅 EL COFRE MILLONARIO 🎅</h1>
+
+    <div class="botonesPrincipales">
+        <button class="btnVender">🎟️ Vender</button>
+        <button class="btnPagar">🏆 Pagar premio</button>
+    </div>
+    <div class="botonesPrincipales">
+        <button class="btnVentas">📋 Mis ventas</button>
+    </div>
+
+    <div class="caja">
+        <h2>Vender tickets</h2>
+        <p>Cada ticket cuesta ₲5.000</p>
+        <input type="number" id="cantidadTickets" value="1" min="1">
+        <p>Total a cobrar: <span id="total">₲5.000</span></p>
+        <button class="btnVender" onclick="generarCodigo()">Cobré, generar código</button>
+    </div>
+
+    <script>
+        const inputCantidad = document.getElementById("cantidadTickets");
+        const totalTexto = document.getElementById("total");
+
+        inputCantidad.oninput = () => {
+            const cantidad = parseInt(inputCantidad.value);
+            const total = cantidad * 5000;
+            totalTexto.innerText = "₲" + total.toLocaleString();
+        }
+
+        function generarCodigo(){
+            const codigo = "ECM-" + Math.random().toString(36).substring(2,10).toUpperCase();
+            alert("✅ Código generado: " + codigo + "\nEnvíale este código y el enlace al jugador!");
+        }
+    </script>
+
+</body>
+</html>
