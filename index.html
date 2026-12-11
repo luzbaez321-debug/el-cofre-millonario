@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF‑8">
+    <meta name="viewport" content="width=device‑width, initial‑scale=1.0">
     <title>El Cofre Millonario</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -10,42 +10,85 @@
     <div class="contenedor">
         <h1>💰 EL COFRE MILLONARIO 💰</h1>
         <div class="panel">
-    <h2>¡Elige tu cofre!</h2>
-    <p>¡Encuentra 3 iguales para ganar!</p>
-    <div class="cofres">
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-        <div class="cofre">💰</div>
-    </div>
-</div>
-
-            <button id="reiniciar" class="boton">Jugar de nuevo</button>
+            <h2>¡Elige tu cofre!</h2>
+            <p>¡Encuentra 3 iguales para ganar!</p>
+            <div class="cofres">
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+                <div class="flip‑card">
+                    <div class="flip‑card‑inner">
+                        <div class="flip‑card‑front">📦</div>
+                        <div class="flip‑card‑back">?</div>
+                    </div>
+                </div>
+            </div>
             <div id="mensaje" class="mensaje"></div>
         </div>
     </div>
+
+    <!-- FIREBASE -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑firestore‑compat.js"></script>
+
+    <script>
+        // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (la que te dio Firebase)
+        const firebaseConfig = {
+            apiKey: "TU_APIKEY",
+            authDomain: "TU_AUTH_DOMAIN",
+            projectId: "TU_PROJECT_ID",
+            storageBucket: "TU_STORAGE_BUCKET",
+            messagingSenderId: "TU_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+        firebase.initializeApp(firebaseConfig);
+    </script>
+
     <script src="script.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-compat.js"></script>
-
-<script>
-const firebaseConfig = {
-  apiKey: "AIsaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
-  authDomain: "el-cofre-millonario.firebaseapp.com",
-  projectId: "el-cofre-millonario",
-  storageBucket: "el-cofre-millonario.firebasestorage.app",
-  messagingSenderId: "523504604815",
-  appId: "1:523504604815:web:04ea7d68a67f5d2fc1c2fa"
-};
-
-const app = firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore(app);
-</script>
-
 </body>
 </html>
