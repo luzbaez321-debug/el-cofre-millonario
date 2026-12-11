@@ -72,22 +72,23 @@
         </div>
     </div>
 
-    <!-- FIREBASE -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑firestore‑compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
+    authDomain: "el-cofre-millonario.firebaseapp.com",
+    projectId: "el-cofre-millonario",
+    storageBucket: "el-cofre-millonario.firebasestorage.app",
+    messagingSenderId: "523504604815",
+    appId: "1:523504604815:web:04ea7d68a67f5d2fc1c2fa"
+  };
+  firebase.initializeApp(firebaseConfig);
+</script>
 
-    <script>
-        // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (la que te dio Firebase)
-        const firebaseConfig = {
-            apiKey: "TU_APIKEY",
-            authDomain: "TU_AUTH_DOMAIN",
-            projectId: "TU_PROJECT_ID",
-            storageBucket: "TU_STORAGE_BUCKET",
-            messagingSenderId: "TU_SENDER_ID",
-            appId: "TU_APP_ID"
         };
         firebase.initializeApp(firebaseConfig);
-    </script>
+    </scr
 
     <script src="script.js"></script>
 </body>
