@@ -16,13 +16,53 @@ body {
   overflow: hidden;
   font-family: Arial, Helvetica, sans-serif;
 }
-.tablero {
+
+/* PANTALLA DE INICIO */
+#pantallaInicio {
+  width: 100%;
+  height: 100%;
+  background-image: url('papanoel_nuevo.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 60px;
+}
+.botonIniciar {
+  padding: 16px 50px;
+  font-size: 24px;
+  font-weight: 900;
+  background: linear-gradient(145deg,#ffd700,#ff9500);
+  color:#000;
+  border: 4px solid #cc7700;
+  border-radius:50px;
+  cursor:pointer;
+}
+
+/* PANTALLA DE ERROR */
+#pantallaError{
+  width:100%;
+  height:100%;
+  background-color:red;
+  color:white;
+  font-size:28px;
+  font-weight:bold;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+}
+
+/* PANTALLA DEL JUEGO */
+#pantallaJuego {
   width: 100%;
   height: 100%;
   background-image: url('fondo_tablero.png');
   background-size: cover;
   background-position: center;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   position: relative;
@@ -75,37 +115,54 @@ body {
   </style>
 </head>
 <body>
-  <div class="tablero">
+
+  <!-- PANTALLA INICIO -->
+  <div id="pantallaInicio">
+    <button class="botonIniciar" onclick="irAlJuego()">INICIAR JUEGO</button>
+  </div>
+
+  <!-- PANTALLA ERROR -->
+  <div id="pantallaError"></div>
+
+  <!-- PANTALLA JUEGO -->
+  <div id="pantallaJuego">
     <div class="cofres-container" id="contenedorCofres"></div>
   </div>
+
   <script>
 const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
 const contenedor = document.getElementById("contenedorCofres");
 
-function crearCofre(){
-  const cofre = document.createElement("div");
-  cofre.className = "cofre";
-  cofre.innerHTML = `
-    <div class="cofre-frente">
-      <img src="cofre_cerrado.png" alt="Cofre cerrado">
-    </div>
-    <div class="cofre-reverso">
-      <img src="cofre_abierto.png" alt="Cofre abierto">
-      <div class="premio-texto"></div>
-    </div>
-  `;
-  cofre.onclick = function(){
-    if(cofre.classList.contains("girado")) return;
-    const indiceAleatorio = Math.floor(Math.random() * premios.length);
-    const valorPremio = premios[indiceAleatorio];
-    cofre.querySelector(".premio-texto").innerText = valorPremio.toLocaleString();
-    cofre.classList.add("girado");
+// Crear todos los cofres
+function generarCofres(){
+  for(let i = 0; i < 9; i++){
+    const cofre = document.createElement("div");
+    cofre.className = "cofre";
+    cofre.innerHTML = `
+      <div class="cofre-frente">
+        <img src="cofre_cerrado.png" alt="Cofre cerrado">
+      </div>
+      <div class="cofre-reverso">
+        <img src="cofre_abierto.png" alt="Cofre abierto">
+        <div class="premio-texto"></div>
+      </div>
+    `;
+    cofre.onclick = function(){
+      if(cofre.classList.contains("girado")) return;
+      const indiceAleatorio = Math.floor(Math.random() * premios.length);
+      const valorPremio = premios[indiceAleatorio];
+      cofre.querySelector(".premio-texto").innerText = valorPremio.toLocaleString();
+      cofre.classList.add("girado");
+    }
+    contenedor.appendChild(cofre);
   }
-  return cofre;
 }
 
-for(let i = 0; i < 9; i++){
-  contenedor.appendChild(crearCofre());
+// Función para pasar de pantalla de inicio al juego
+function irAlJuego(){
+  document.getElementById("pantallaInicio").style.display = "none";
+  document.getElementById("pantallaJuego").style.display = "flex";
+  generarCofres();
 }
   </script>
 </body>
