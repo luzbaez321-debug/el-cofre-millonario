@@ -55,12 +55,11 @@ body {
   background-size: cover;
   background-position: center;
   display: none;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   position: relative;
-  padding-top: 220px;
-  padding-left: 20px;
-  padding-right: 20px;
+  padding: 20px;
 }
 .cofres-container {
   display: grid;
@@ -69,6 +68,7 @@ body {
   width: 90%;
   max-width: 520px;
   aspect-ratio: 1 / 1;
+  margin-bottom: 20px;
 }
 .cofre {
   position: relative;
@@ -108,6 +108,18 @@ body {
   color: #000000;
   z-index: 10;
 }
+#mensajeFinal {
+  width: 90%;
+  max-width: 520px;
+  padding: 15px;
+  background-color: rgba(255, 215, 0, 0.9);
+  border-radius: 15px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: #000;
+  display: none;
+}
   </style>
 </head>
 <body>
@@ -118,16 +130,19 @@ body {
 
   <div id="pantallaJuego">
     <div class="cofres-container" id="contenedorCofres"></div>
+    <div id="mensajeFinal"></div>
   </div>
 
   <script>
 const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
 const contenedor = document.getElementById("contenedorCofres");
+const cajaMensaje = document.getElementById("mensajeFinal");
 let cantidadAbiertos = 0;
 const totalCofres = 9;
 
 function generarCofres(){
   cantidadAbiertos = 0;
+  cajaMensaje.style.display = "none";
   contenedor.innerHTML = "";
   for(let i = 0; i < totalCofres; i++){
     const cofre = document.createElement("div");
@@ -151,7 +166,12 @@ function generarCofres(){
 
       if(cantidadAbiertos === totalCofres){
         setTimeout(() => {
-          alert("🎉 ¡Ya abriste todos los cofres! Muchas gracias por participar 🤑");
+          cajaMensaje.style.display = "block";
+          if(valorPremio >= 100000){
+            cajaMensaje.innerText = `🎉 ¡FELICIDADES! GANASTE Gs ${valorPremio.toLocaleString()} 🤑`;
+          }else{
+            cajaMensaje.innerText = `✅ Gracias por participar, ¡suerte para la próxima! 🥰`;
+          }
         }, 800);
       }
     }
