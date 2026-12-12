@@ -139,39 +139,48 @@ const contenedor = document.getElementById("contenedorCofres");
 const cajaMensaje = document.getElementById("mensajeFinal");
 let cantidadAbiertos = 0;
 const totalCofres = 9;
+let listaPremiosAbiertos = [];
 
 function generarCofres(){
   cantidadAbiertos = 0;
+  listaPremiosAbiertos = [];
   cajaMensaje.style.display = "none";
   contenedor.innerHTML = "";
   for(let i = 0; i < totalCofres; i++){
     const cofre = document.createElement("div");
     cofre.className = "cofre";
+    const valorAleatorio = premios[Math.floor(Math.random() * premios.length)];
     cofre.innerHTML = `
       <div class="cofre-frente">
         <img src="cofre_cerrado.png" alt="Cofre cerrado">
       </div>
       <div class="cofre-reverso">
         <img src="cofre_abierto.png" alt="Cofre abierto">
-        <div class="premio-texto"></div>
+        <div class="premio-texto">${valorAleatorio.toLocaleString()}</div>
       </div>
     `;
     cofre.onclick = function(){
       if(cofre.classList.contains("girado")) return;
-      const indiceAleatorio = Math.floor(Math.random() * premios.length);
-      const valorPremio = premios[indiceAleatorio];
-      cofre.querySelector(".premio-texto").innerText = valorPremio.toLocaleString();
       cofre.classList.add("girado");
+      listaPremiosAbiertos.push(valorAleatorio);
       cantidadAbiertos++;
 
       if(cantidadAbiertos === totalCofres){
         setTimeout(() => {
-          cajaMensaje.style.display = "block";
-          if(valorPremio >= 100000){
-            cajaMensaje.innerText = `🎉 ¡FELICIDADES! GANASTE Gs ${valorPremio.toLocaleString()} 🤑`;
-          }else{
-            cajaMensaje.innerText = `✅ Gracias por participar, ¡suerte para la próxima! 🥰`;
+          const conteo = {};
+          let ganador = null;
+          for(const monto of listaPremiosAbiertos){
+            conteo[monto] = (conteo[monto] || 0) + 1;
+            if(conteo[monto] >= 3){
+              ganador = monto;
+            }
           }
+          if(ganador !== null){
+            cajaMensaje.innerText = `🎉 ¡FELICIDADES! GANASTE Gs ${ganador.toLocaleString()} 🤑`;
+          }else{
+            cajaMensaje.innerText = `😞 Sin premio, suerte para la próxima! 🥰`;
+          }
+          cajaMensaje.style.display = "block";
         }, 800);
       }
     }
