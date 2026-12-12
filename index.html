@@ -55,16 +55,19 @@ body {
   background-size: cover;
   background-position: center;
   display: none;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   position: relative;
+  padding-top: 220px;
+  padding-left: 20px;
+  padding-right: 20px;
 }
 .cofres-container {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  width: 82%;
-  max-width: 480px;
+  gap: 12px;
+  width: 90%;
+  max-width: 520px;
   aspect-ratio: 1 / 1;
 }
 .cofre {
@@ -83,23 +86,24 @@ body {
   width: 100%;
   height: 100%;
   backface-visibility: hidden;
+  border-radius: 10px;
 }
 .cofre-reverso {
   transform: rotateY(180deg);
 }
 .cofre img {
-  width: 85%;
-  height: 85%;
+  width: 90%;
+  height: 90%;
   object-fit: contain;
   margin: auto;
   display: block;
 }
 .premio-texto {
   position: absolute;
-  top: 50%;
+  top: 75%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 900;
   color: #000000;
   z-index: 10;
@@ -119,9 +123,13 @@ body {
   <script>
 const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
 const contenedor = document.getElementById("contenedorCofres");
+let cantidadAbiertos = 0;
+const totalCofres = 9;
 
 function generarCofres(){
-  for(let i = 0; i < 9; i++){
+  cantidadAbiertos = 0;
+  contenedor.innerHTML = "";
+  for(let i = 0; i < totalCofres; i++){
     const cofre = document.createElement("div");
     cofre.className = "cofre";
     cofre.innerHTML = `
@@ -139,6 +147,13 @@ function generarCofres(){
       const valorPremio = premios[indiceAleatorio];
       cofre.querySelector(".premio-texto").innerText = valorPremio.toLocaleString();
       cofre.classList.add("girado");
+      cantidadAbiertos++;
+
+      if(cantidadAbiertos === totalCofres){
+        setTimeout(() => {
+          alert("🎉 ¡Ya abriste todos los cofres! Muchas gracias por participar 🤑");
+        }, 800);
+      }
     }
     contenedor.appendChild(cofre);
   }
