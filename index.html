@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial‑scale=1.0">
   <title>El Cofre Millonario</title>
 
   <link rel="preload" as="image" href="Pantalla_inicio.png" fetchpriority="high">
@@ -124,6 +124,10 @@ body {
 </head>
 <body>
 
+  <audio id="sonidoJuego" preload="auto" loop>
+    <source src="sonido_juego.mp3" type="audio/mpeg">
+  
+
   <div id="pantallaInicio">
     <button class="botonIniciar" onclick="irAlJuego()">INICIAR JUEGO</button>
   </div>
@@ -137,6 +141,7 @@ body {
 const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
 const contenedor = document.getElementById("contenedorCofres");
 const cajaMensaje = document.getElementById("mensajeFinal");
+const sonidoJuego = document.getElementById("sonidoJuego");
 let cantidadAbiertos = 0;
 const totalCofres = 9;
 let listaPremiosAbiertos = [];
@@ -192,6 +197,7 @@ function irAlJuego(){
   document.getElementById("pantallaInicio").style.display = "none";
   document.getElementById("pantallaJuego").style.display = "flex";
   generarCofres();
+  sonidoJuego.play();
 }
   </script>
 </body>
