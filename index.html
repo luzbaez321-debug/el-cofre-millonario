@@ -1,212 +1,111 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial‑scale=1.0">
-    <title>El Cofre Millonario</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: Arial, sans‑serif;
-            min-height: 100vh;
-        }
-
-        /* PANTALLA INICIO */
-        #pantallaInicio {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: end;
-            min-height: 100vh;
-            background: url('papanoel.jpg') no-repeat center center;
-            background-size: cover;
-            padding: 30px 20px;
-        }
-        .botonIniciar {
-            padding:16px 50px;
-            font-size:24px;
-            font-weight:900;
-            background: linear-gradient(145deg,#ffd700,#ff9500);
-            color:#000;
-            border: 4px solid #cc7700;
-            border-radius:50px;
-            cursor:pointer;
-        }
-
-        /* PANTALLA JUEGO */
-        #pantallaJuego {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            background: url('cofres.jpg') no-repeat center center;
-            background-size: cover;
-            padding: 130px 15px 30px 15px;
-        }
-        .gridCofres {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            width: 100%;
-            max-width: 360px;
-        }
-        .cofre {
-            position: relative;
-            width: 100%;
-            aspect‑ratio: 1 / 1;
-            cursor: pointer;
-            perspective: 1000px;
-        }
-        .cara {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border-radius: 16px;
-            backface‑visibility: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.6s ease;
-        }
-        .caraCerrada {
-            background: transparent;
-            transform: rotateY(0deg);
-        }
-        .caraAbierta {
-            background: rgba(255, 248, 220, 0.9);
-            border: 3px solid #ffd700;
-            transform: rotateY(180deg);
-            flex-direction: column;
-        }
-        .cofre.abierto .caraCerrada {
-            transform: rotateY(180deg);
-        }
-        .cofre.abierto .caraAbierta {
-            transform: rotateY(0deg);
-        }
-        .recuadroPremio {
-            background: #ffd700;
-            border: 2px solid #b8860b;
-            border-radius: 8px;
-            padding: 6px 10px;
-        }
-        .textoPremio {
-            font-size: 20px;
-            font-weight: 900;
-            color: #000;
-            text-align: center;
-        }
-        .mensajeFinal {
-            margin-top: 25px;
-            font-size: 22px;
-            font-weight: bold;
-            text-align: center;
-            padding: 15px 20px;
-            border-radius: 12px;
-            max-width: 360px;
-            display: none;
-        }
-        .ganador {
-            background: rgba(255, 215, 0, 0.95);
-            color: #d60000;
-        }
-        .perdedor {
-            background: rgba(255,255,255,0.95);
-            color: #d60000;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Cofre Millonario</title>
+  <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.tablero {
+  width: 100%;
+  height: 100%;
+  background-image: url('fondo_tablero.png');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.cofres-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 82%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+}
+.cofre {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+.cofre.girado {
+  transform: rotateY(180deg);
+}
+.cofre-frente, .cofre-reverso {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.cofre-reverso {
+  transform: rotateY(180deg);
+}
+.cofre img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.premio-texto {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 26px;
+  font-weight: 900;
+  color: #000000;
+  z-index: 10;
+}
+  </style>
 </head>
 <body>
+  <div class="tablero">
+    <div class="cofres-container" id="contenedorCofres"></div>
+  </div>
+  <script>
+const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
+const contenedor = document.getElementById("contenedorCofres");
 
-    <!-- PANTALLA INICIO -->
-    <div id="pantallaInicio">
-        <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
+function crearCofre(){
+  const cofre = document.createElement("div");
+  cofre.className = "cofre";
+  cofre.innerHTML = `
+    <div class="cofre-frente">
+      <img src="cofre_cerrado.png" alt="Cofre cerrado">
     </div>
-
-    <!-- PANTALLA JUEGO -->
-    <div id="pantallaJuego">
-        <div class="gridCofres">
-            <div class="cofre" data-pos="0">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="1">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="2">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="3">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="4">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="5">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="6">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="7">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-            <div class="cofre" data-pos="8">
-                <div class="cara caraCerrada"></div>
-                <div class="cara caraAbierta">
-                    <div class="recuadroPremio">
-                        <span class="textoPremio"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="mensajeFinal" class="mensajeFinal"></div>
+    <div class="cofre-reverso">
+      <img src="cofre_abierto.png" alt="Cofre abierto">
+      <div class="premio-texto"></div>
     </div>
+  `;
+  cofre.onclick = function(){
+    if(cofre.classList.contains("girado")) return;
+    const indiceAleatorio = Math.floor(Math.random() * premios.length);
+    const valorPremio = premios[indiceAleatorio];
+    cofre.querySelector(".premio-texto").innerText = valorPremio.toLocaleString();
+    cofre.classList.add("girado");
+  }
+  return cofre;
+}
 
-    <script src="script.js"></script>
+for(let i = 0; i < 9; i++){
+  contenedor.appendChild(crearCofre());
+}
+  </script>
 </body>
 </html>
+viewport" content="width=device-width, i
