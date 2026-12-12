@@ -1,40 +1,48 @@
-const premios = [10000, 20000, 30000, 50000, 100000, 150000, 200000, 500000, "OTRO TICKET"];
-let premiosSeleccionados = [];
-
-document.getElementById("btnJugar").addEventListener("click", function(){
-    document.getElementById("pantallaInicio").style.display = "none";
-    document.getElementById("pantallaJuego").style.display = "block";
-
-    // Seleccionar 9 premios aleatorios
-    premiosSeleccionados = [];
-    for(let i = 0; i < 9; i++){
-        let aleatorio = Math.floor(Math.random() * premios.length);
-        premiosSeleccionados.push(premios[aleatorio]);
-    }
-})
-
-document.querySelectorAll(".cofre").forEach((cofre) => {
-    cofre.addEventListener("click", function(){
-        let pos = this.dataset.posicion;
-        this.innerHTML = `<span style="font-size:18px; font-weight:bold;">${premiosSeleccionados[pos]}</span>`;
-
-        // Comprobar si hay 3 iguales
-        let contador = {};
-        premiosSeleccionados.forEach(p => {
-            contador[p] = (contador[p] || 0) + 1;
-        })
-        let ganador = false;
-        let valorPremio = "";
-        for(let clave in contador){
-            if(contador[clave] >= 3){
-                ganador = true;
-                valorPremio = clave;
-            }
-        }
-        if(ganador){
-            document.getElementById("mensajeResultado").innerHTML = `🎉 FELICIDADES GANASTE ${valorPremio} 🎉`;
-        }else{
-            document.getElementById("mensajeResultado").innerHTML = `😞 LO SIENTO, SIN PREMIO, SUERTE PARA LA PRÓXIMA`;
-        }
-    })
-})
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body{
+    background-color:#ff2222;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    padding:20px;
+}
+.contenedor{
+    max-width:450px;
+    margin:0 auto;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+}
+.imagenInicio{
+    width:100%;
+    border-radius:15px;
+}
+button{
+    background-color:gold;
+    padding:15px 30px;
+    border:none;
+    border-radius:12px;
+    font-size:20px;
+    font-weight:bold;
+    margin-top:20px;
+}
+.grillaCofres{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:10px;
+    margin-top:25px;
+}
+.cofre{
+    height:110px;
+    background-image: url('cofres.jpg');
+    background-size:cover;
+    border-radius:12px;
+}
+#mensajeResultado{
+    margin-top:25px;
+    font-size:22px;
+    font-weight:bold;
+}
