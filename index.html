@@ -1,91 +1,39 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF‑8">
-    <meta name="viewport" content="width=device‑width, initial‑scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>El Cofre Millonario</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="contenedor">
-        <h1>💰 EL COFRE MILLONARIO 💰</h1>
-        <div class="panel">
-            <h2>¡Elige tu cofre!</h2>
-            <p>¡Encuentra 3 iguales para ganar!</p>
-            <div class="cofres">
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
-                <div class="flip‑card">
-                    <div class="flip‑card‑inner">
-                        <div class="flip‑card‑front">📦</div>
-                        <div class="flip‑card‑back">?</div>
-                    </div>
-                </div>
+        <!-- PANTALLA DE INICIO -->
+        <div id="pantallaInicio">
+            <img src="Screenshot_20261211_162101..." alt="El Cofre Millonario" class="imagenInicio">
+            <h2>Bienvenido al El Cofre Millonario</h2>
+            <button id="btnJugar">JUGAR AHORA</button>
+        </div>
+
+        <!-- PANTALLA DE JUEGO -->
+        <div id="pantallaJuego" style="display:none;">
+            <h2>ELIGE TU COFRE</h2>
+            <p>Toca un cofre para descubrir tu premio</p>
+            <div class="grillaCofres">
+                <div class="cofre" data-posicion="0"></div>
+                <div class="cofre" data-posicion="1"></div>
+                <div class="cofre" data-posicion="2"></div>
+                <div class="cofre" data-posicion="3"></div>
+                <div class="cofre" data-posicion="4"></div>
+                <div class="cofre" data-posicion="5"></div>
+                <div class="cofre" data-posicion="6"></div>
+                <div class="cofre" data-posicion="7"></div>
+                <div class="cofre" data-posicion="8"></div>
             </div>
-            <div id="mensaje" class="mensaje"></div>
+            <div id="mensajeResultado"></div>
         </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
-    authDomain: "el-cofre-millonario.firebaseapp.com",
-    projectId: "el-cofre-millonario",
-    storageBucket: "el-cofre-millonario.firebasestorage.app",
-    messagingSenderId: "523504604815",
-    appId: "1:523504604815:web:04ea7d68a67f5d2fc1c2fa"
-  };
-  firebase.initializeApp(firebaseConfig);
-</script>
-
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
