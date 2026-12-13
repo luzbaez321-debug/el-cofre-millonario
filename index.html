@@ -23,6 +23,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
+      gap: 30px;
     }
     .botonIniciar {
       padding: 16px 30px;
@@ -63,9 +65,10 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 14px;
+      font-size: 12px;
       font-weight: bold;
       color: black;
+      text-align: center;
     }
     .mensajeFinal {
       margin-top: 25px;
@@ -100,15 +103,6 @@
     let valoresCofres = [];
     let cofresAbiertos = 0;
     const totalCofres = 9;
-
-    function generarCodigoGanador() {
-      const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-      let codigo = 'ECM‑';
-      for(let i = 0; i < 8; i++){
-        codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
-      }
-      return codigo;
-    }
 
     function generarArregloPartida(){
       let arreglo = [];
@@ -151,7 +145,11 @@
             div.classList.add("abierto");
             const textoMonto = document.createElement("span");
             textoMonto.classList.add("montoPremio");
-            textoMonto.innerText = valorAleatorio + " Gs";
+            if(valorAleatorio === 5000){
+              textoMonto.innerText = "OTRO TICKET";
+            }else{
+              textoMonto.innerText = valorAleatorio + " Gs";
+            }
             div.appendChild(textoMonto);
 
             cofresAbiertos++;
@@ -178,16 +176,25 @@
       for(const monto in contador){
         if(contador[monto] >= 3){
           hayGanador = true;
-          montoGanado = monto;
+          montoGanado = Number(monto);
         }
       }
 
       if(hayGanador){
-        const codigoGanador = generarCodigoGanador();
-        document.getElementById("mensajeFinal").innerHTML = 
-        `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
-        Código ganador: <b>${codigoGanador}</b><br>
-        Envía este código a tu vendedora`;
+        if(montoGanado === 5000){
+          document.getElementById("mensajeFinal").innerHTML = 
+          `¡Felicidades, ganaste OTRO TICKET!<br><br>
+          Tienes una partida más para jugar`;
+          setTimeout(()=>{
+            document.getElementById("tableroJuego").style.display = "none";
+            document.getElementById("pantallaInicio").style.display = "flex";
+            document.getElementById("pantallaInicio").innerHTML = `<button class="botonIniciar" onclick="iniciarJuego()">INICIAR TU NUEVO JUEGO (TICKET GANADO)</button>`;
+          }, 2500);
+        }else{
+          document.getElementById("mensajeFinal").innerHTML = 
+          `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
+          Envía este resultado a tu vendedora`;
+        }
       }else{
         document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
       }
