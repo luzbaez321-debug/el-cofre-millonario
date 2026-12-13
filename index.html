@@ -19,13 +19,12 @@
     .pantallaInicio {
       width: 100%;
       height: 100%;
-      background-image: url('pantalla_inicio.png');
-      background-size: cover;
-      background-position: center;
+      background-color: #e63946;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
+      gap: 30px;
     }
     .botonIniciar {
       padding: 16px 30px;
@@ -39,9 +38,7 @@
     .tableroJuego {
       width: 100%;
       height: 100%;
-      background-image: url('fondo_tablero.png');
-      background-size: cover;
-      background-position: center;
+      background-color: #1d3557;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -56,12 +53,12 @@
     }
     .cofre {
       aspect-ratio: 1 / 1;
-      background-color: rgba(69, 123, 157, 0.9);
+      background-color: #457b9d;
       cursor: pointer;
       position: relative;
     }
     .cofre.abierto {
-      background-color: rgba(168, 218, 220, 0.9);
+      background-color: #a8dadc;
     }
     .montoPremio {
       position: absolute;
@@ -84,9 +81,6 @@
   </style>
 </head>
 <body>
-  <audio id="sonidoVoltear" preload="auto">
-    <source src="sonido_voltear.mp3" type="audio/mpeg">
-  
 
   <div class="pantallaInicio" id="pantallaInicio">
     <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
@@ -102,12 +96,6 @@
     let valoresCofres = [];
     let cofresAbiertos = 0;
     const totalCofres = 9;
-
-    function reproducirVoltear(){
-      const audio = document.getElementById('sonidoVoltear');
-      audio.currentTime = 0;
-      audio.play().catch(e => {});
-    }
 
     function generarArregloPartida(){
       let arreglo = [];
@@ -157,7 +145,6 @@
 
         div.onclick = function(){
           if(!div.classList.contains("abierto")){
-            reproducirVoltear();
             div.classList.add("abierto");
             const textoMonto = document.createElement("span");
             textoMonto.classList.add("montoPremio");
