@@ -180,9 +180,7 @@
             div.appendChild(textoMonto);
 
             cofresAbiertos++;
-            console.log("Cofres abiertos: ", cofresAbiertos);
             if(cofresAbiertos === totalCofres){
-              console.log("LLAMANDO A CONTAR PREMIOS");
               contarPremios();
             }
           }
@@ -192,12 +190,10 @@
     }
 
     function contarPremios(){
-      console.log("EJECUTANDO CONTAR PREMIOS");
       const contador = {};
       valoresCofres.forEach(valor => {
         contador[valor] = (contador[valor] || 0) + 1;
       });
-      console.log("Contador: ", contador);
 
       let montoGanado = null;
       for(const monto in contador){
@@ -206,7 +202,6 @@
           break;
         }
       }
-      console.log("Monto ganado: ", montoGanado);
 
       if(montoGanado === 5000){
         document.getElementById("mensajeFinal").innerHTML = 
@@ -232,7 +227,6 @@
           Envía este código a tu vendedora para reclamar tu premio`;
         })
         .catch((error) => {
-          console.error("Error al guardar:", error);
           document.getElementById("mensajeFinal").innerHTML = 
           `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
           CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
