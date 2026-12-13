@@ -5,6 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>El Cofre Millonario</title>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
+      authDomain: "el-cofre-millonario.firebaseapp.com",
+      projectId: "el-cofre-millonario",
+      storageBucket: "el-cofre-millonario.firebasestorage.app",
+      messagingSenderId: "523504604815",
+      appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.db = db;
+  </script>
+
   <link rel="preload" as="image" href="Pantalla_inicio.png" fetchpriority="high">
   <link rel="preload" as="image" href="fondo_tablero.png">
   <link rel="preload" as="image" href="cofre_cerrado.png">
@@ -189,7 +207,7 @@ function generarCofres(){
           if(ganador !== null){
             cajaMensaje.innerText = `🎉 ¡FELICIDADES! GANASTE Gs ${ganador.toLocaleString()} 🤑`;
           }else{
-            cajaMensaje.innerText = `😞 Sin premio, suerte para la próxima! 🥰`;
+            cajaMensaje.innerText = `😞 SIN PREMIO, SUERTE PARA LA PRÓXIMA! 🥰`;
           }
           cajaMensaje.style.display = "block";
         }, 800);
