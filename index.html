@@ -61,21 +61,37 @@
       background-repeat: no-repeat;
       background-position: center;
       cursor: pointer;
+      position: relative;
     }
     .cofre.abierto {
       background-image: url('cofre_abierto.png');
     }
+    .montoPremio {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 1px 1px 2px black;
+    }
     .mensajeFinal {
       margin-top: 25px;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: bold;
       color: white;
       text-shadow: 1px 1px 3px black;
       text-align: center;
+      padding: 0 10px;
     }
   </style>
 </head>
 <body>
+  <audio id="sonidoVoltear" preload="auto">
+    <source src="sonido_voltear.mp3" type="audio/mpeg">
+  
+
   <div class="pantallaInicio" id="pantallaInicio">
     <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
   </div>
@@ -86,8 +102,25 @@
   </div>
 
   <script>
+    const sonidoVoltear = document.getElementById('sonidoVoltear');
+    const premiosDisponibles = [5000, 10000, 15000, 20000, 50000, 150000];
+    let valoresCofres = [];
     let cofresAbiertos = 0;
     const totalCofres = 9;
+
+    function generarCodigoGanador() {
+      const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let codigo = 'ECM‑';
+      for(let i = 0; i < 8; i++){
+        codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+      }
+      return codigo;
+    }
+
+    function reproducirSonidoVoltear(){
+      sonidoVoltear.currentTime = 0;
+      sonidoVoltear.play().catch(err => {});
+    }
 
     function iniciarJuego(){
       document.getElementById("pantallaInicio").style.display = "none";
@@ -100,22 +133,61 @@
       grilla.innerHTML = "";
       cofresAbiertos = 0;
       document.getElementById("mensajeFinal").innerText = "";
+      valoresCofres = [];
 
       for(let i = 0; i < totalCofres; i++){
+        const valorAleatorio = premiosDisponibles[Math.floor(Math.random() * premiosDisponibles.length)];
+        valoresCofres.push(valorAleatorio);
+
         const div = document.createElement("div");
         div.classList.add("cofre");
+        div.dataset.valor = valorAleatorio;
+
         div.onclick = function(){
           if(!div.classList.contains("abierto")){
+            reproducirSonidoVoltear();
             div.classList.add("abierto");
+            const textoMonto = document.createElement("span");
+            textoMonto.classList.add("montoPremio");
+            textoMonto.innerText = valorAleatorio + " Gs";
+            div.appendChild(textoMonto);
+
             cofresAbiertos++;
             if(cofresAbiertos === totalCofres){
               setTimeout(()=>{
-                document.getElementById("mensajeFinal").innerText = "¡Terminaste de abrir todos los cofres!";
-              }, 300);
+                contarPremios();
+              }, 500);
             }
           }
         }
         grilla.appendChild(div);
+      }
+    }
+
+    function contarPremios(){
+      const contador = {};
+      valoresCofres.forEach(valor => {
+        contador[valor] = (contador[valor] || 0) + 1;
+      });
+
+      let hayGanador = false;
+      let montoGanado = 0;
+
+      for(const monto in contador){
+        if(contador[monto] >= 3){
+          hayGanador = true;
+          montoGanado = monto;
+        }
+      }
+
+      if(hayGanador){
+        const codigoGanador = generarCodigoGanador();
+        document.getElementById("mensajeFinal").innerHTML = 
+        `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
+        Código ganador: <b>${codigoGanador}</b><br>
+        Envía este código a tu vendedora`;
+      }else{
+        document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
       }
     }
   </script>
