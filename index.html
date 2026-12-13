@@ -99,7 +99,7 @@
     function generarArregloPartida(){
       let arreglo = [];
       let contador = {};
-      // Elegimos aleatoriamente cuál será el premio ganador de esta partida (el que tendrá 3)
+      // Elegimos aleatoriamente cuál será el único premio ganador de esta partida (el que tendrá 3)
       const indiceGanador = Math.floor(Math.random() * montosDisponibles.length);
       const montoGanadorPartida = montosDisponibles[indiceGanador];
 
@@ -109,7 +109,7 @@
         contador[montoGanadorPartida] = 3;
       }
 
-      // Los restantes 6 espacios, solo 1 o 2 veces cada uno, NUNCA 3
+      // Los restantes 6 espacios, TODOS LOS DEMÁS MONTOS MÁXIMO 2 VECES
       while(arreglo.length < 9){
         const montoElegido = montosDisponibles[Math.floor(Math.random() * montosDisponibles.length)];
         const cantidadActual = contador[montoElegido] || 0;
