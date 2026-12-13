@@ -180,10 +180,10 @@
             div.appendChild(textoMonto);
 
             cofresAbiertos++;
+            console.log("Cofres abiertos: ", cofresAbiertos);
             if(cofresAbiertos === totalCofres){
-              setTimeout(()=>{
-                contarPremios();
-              }, 500);
+              console.log("LLAMANDO A CONTAR PREMIOS");
+              contarPremios();
             }
           }
         }
@@ -192,10 +192,12 @@
     }
 
     function contarPremios(){
+      console.log("EJECUTANDO CONTAR PREMIOS");
       const contador = {};
       valoresCofres.forEach(valor => {
         contador[valor] = (contador[valor] || 0) + 1;
       });
+      console.log("Contador: ", contador);
 
       let montoGanado = null;
       for(const monto in contador){
@@ -204,6 +206,7 @@
           break;
         }
       }
+      console.log("Monto ganado: ", montoGanado);
 
       if(montoGanado === 5000){
         document.getElementById("mensajeFinal").innerHTML = 
