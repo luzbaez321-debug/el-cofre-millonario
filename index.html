@@ -124,10 +124,75 @@ body {
 </head>
 <body>
 
-  <audio id="sonidoJuego" preload="auto" loop>
-    <source src="sonido_juego.mp3" type="audio/mpeg">
-  
-
   <div id="pantallaInicio">
     <button class="botonIniciar" onclick="irAlJuego()">INICIAR JUEGO</button>
-  
+  </div>
+
+  <div id="pantallaJuego">
+    <div class="cofres-container" id="contenedorCofres"></div>
+    <div id="mensajeFinal"></div>
+  </div>
+
+  <script>
+const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
+const contenedor = document.getElementById("contenedorCofres");
+const cajaMensaje = document.getElementById("mensajeFinal");
+let cantidadAbiertos = 0;
+const totalCofres = 9;
+let listaPremiosAbiertos = [];
+
+function generarCofres(){
+  cantidadAbiertos = 0;
+  listaPremiosAbiertos = [];
+  cajaMensaje.style.display = "none";
+  contenedor.innerHTML = "";
+  for(let i = 0; i < totalCofres; i++){
+    const cofre = document.createElement("div");
+    cofre.className = "cofre";
+    const valorAleatorio = premios[Math.floor(Math.random() * premios.length)];
+    cofre.innerHTML = `
+      <div class="cofre-frente">
+        <img src="cofre_cerrado.png" alt="Cofre cerrado">
+      </div>
+      <div class="cofre-reverso">
+        <img src="cofre_abierto.png" alt="Cofre abierto">
+        <div class="premio-texto">${valorAleatorio.toLocaleString()}</div>
+      </div>
+    `;
+    cofre.onclick = function(){
+      if(cofre.classList.contains("girado")) return;
+      cofre.classList.add("girado");
+      listaPremiosAbiertos.push(valorAleatorio);
+      cantidadAbiertos++;
+
+      if(cantidadAbiertos === totalCofres){
+        setTimeout(() => {
+          const conteo = {};
+          let ganador = null;
+          for(const monto of listaPremiosAbiertos){
+            conteo[monto] = (conteo[monto] || 0) + 1;
+            if(conteo[monto] >= 3){
+              ganador = monto;
+            }
+          }
+          if(ganador !== null){
+            cajaMensaje.innerText = `🎉 ¡FELICIDADES! GANASTE Gs ${ganador.toLocaleString()} 🤑`;
+          }else{
+            cajaMensaje.innerText = `😞 Sin premio, suerte para la próxima! 🥰`;
+          }
+          cajaMensaje.style.display = "block";
+        }, 800);
+      }
+    }
+    contenedor.appendChild(cofre);
+  }
+}
+
+function irAlJuego(){
+  document.getElementById("pantallaInicio").style.display = "none";
+  document.getElementById("pantallaJuego").style.display = "flex";
+  generarCofres();
+}
+  </script>
+</body>
+</html>
