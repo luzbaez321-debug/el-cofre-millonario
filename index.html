@@ -91,150 +91,77 @@
     <div class="mensajeFinal" id="mensajeFinal"></div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
-      authDomain: "el-cofre-millonario.firebaseapp.com",
-      projectId: "el-cofre-millonario",
-      storageBucket: "el-cofre-millonario.firebasestorage.app",
-      messagingSenderId: "523504604815",
-      appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-
-    const montosDisponibles = [5000, 10000, 15000, 20000, 50000, 150000];
-    let valoresCofres = [];
-    let cofresAbiertos = 0;
-    const totalCofres = 9;
-
-    function generarCodigoUnico(){
-      const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let codigo = "ECM‑";
-      for(let i = 0; i < 8; i++){
-        codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
-      }
-      return codigo;
-    }
-
-    function generarArregloPartida(){
-      let arreglo = [];
-      let contador = {};
-      const hayGanador = Math.random() < 0.5;
-
-      if(hayGanador){
-        const indiceGanador = Math.floor(Math.random() * montosDisponibles.length);
-        const montoGanadorPartida = montosDisponibles[indiceGanador];
-        for(let i = 0; i < 3; i++){
-          arreglo.push(montoGanadorPartida);
-          contador[montoGanadorPartida] = 3;
-        }
-      }
-
-      while(arreglo.length < 9){
-        const montoElegido = montosDisponibles[Math.floor(Math.random() * montosDisponibles.length)];
-        const cantidadActual = contador[montoElegido] || 0;
-        if(cantidadActual < 2){
-          contador[montoElegido] = cantidadActual + 1;
-          arreglo.push(montoElegido);
-        }
-      }
-
-      for(let i = arreglo.length - 1; i > 0; i--){
-        const j = Math.floor(Math.random() * (i + 1));
-        [arreglo[i], arreglo[j]] = [arreglo[j], arreglo[i]];
-      }
-      return arreglo;
-    }
+    const premios = [5000, 10000, 15000, 20000, 50000, 150000];
+    let valores = [];
+    let abiertos = 0;
+    const total = 9;
 
     function iniciarJuego(){
       document.getElementById("pantallaInicio").style.display = "none";
       document.getElementById("tableroJuego").style.display = "flex";
-      crearCofres();
+      crearTablero();
     }
 
-    function crearCofres(){
+    function crearTablero(){
       const grilla = document.getElementById("grillaCofres");
       grilla.innerHTML = "";
-      cofresAbiertos = 0;
+      abiertos = 0;
       document.getElementById("mensajeFinal").innerText = "";
-      valoresCofres = generarArregloPartida();
+      valores = [];
 
-      for(let i = 0; i < totalCofres; i++){
-        const valorAleatorio = valoresCofres[i];
-        const div = document.createElement("div");
-        div.classList.add("cofre");
-        div.dataset.valor = valorAleatorio;
+      for(let i = 0; i < total; i++){
+        valores.push(premios[Math.floor(Math.random() * premios.length)]);
+      }
 
-        div.onclick = function(){
-          if(!div.classList.contains("abierto")){
-            div.classList.add("abierto");
-            const textoMonto = document.createElement("span");
-            textoMonto.classList.add("montoPremio");
-            if(valorAleatorio === 5000){
-              textoMonto.innerText = "OTRO TICKET";
+      for(let i = 0; i < total; i++){
+        const cuadro = document.createElement("div");
+        cuadro.classList.add("cofre");
+
+        cuadro.onclick = function(){
+          if(!cuadro.classList.contains("abierto")){
+            cuadro.classList.add("abierto");
+            const texto = document.createElement("span");
+            texto.classList.add("montoPremio");
+            if(valores[i] === 5000){
+              texto.innerText = "OTRO TICKET";
             }else{
-              textoMonto.innerText = valorAleatorio + " Gs";
+              texto.innerText = valores[i] + " Gs";
             }
-            div.appendChild(textoMonto);
+            cuadro.appendChild(texto);
+            abiertos++;
 
-            cofresAbiertos++;
-            if(cofresAbiertos === totalCofres){
-              contarPremios();
+            if(abiertos === total){
+              setTimeout(() => {
+                verificarResultado();
+              }, 300);
             }
           }
         }
-        grilla.appendChild(div);
+        grilla.appendChild(cuadro);
       }
     }
 
-    function contarPremios(){
+    function verificarResultado(){
       const contador = {};
-      valoresCofres.forEach(valor => {
-        contador[valor] = (contador[valor] || 0) + 1;
+      valores.forEach(num => {
+        contador[num] = (contador[num] || 0) + 1;
       });
 
-      let montoGanado = null;
+      let ganador = null;
       for(const monto in contador){
         if(contador[monto] >= 3){
-          montoGanado = Number(monto);
+          ganador = Number(monto);
           break;
         }
       }
 
-      if(montoGanado === 5000){
-        document.getElementById("mensajeFinal").innerHTML = 
-        `¡Felicidades, ganaste OTRO TICKET!<br><br>
-        Tienes una partida más para jugar`;
-        setTimeout(()=>{
-          document.getElementById("tableroJuego").style.display = "none";
-          document.getElementById("pantallaInicio").style.display = "flex";
-          document.getElementById("pantallaInicio").innerHTML = `<button class="botonIniciar" onclick="iniciarJuego()">INICIAR TU NUEVO JUEGO (TICKET GANADO)</button>`;
-        }, 2500);
-      }else if(montoGanado !== null){
-        const codigoGanador = generarCodigoUnico();
-        db.collection("ganadores").add({
-          codigo: codigoGanador,
-          monto: montoGanado,
-          fecha: new Date(),
-          reclamado: false
-        })
-        .then(() => {
-          document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
-          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
-          Envía este código a tu vendedora para reclamar tu premio`;
-        })
-        .catch((error) => {
-          document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
-          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
-          (Error al guardar en la base de datos, envía igual el código)`;
-        });
+      if(ganador !== null){
+        if(ganador === 5000){
+          document.getElementById("mensajeFinal").innerText = "¡Felicidades, ganaste OTRO TICKET!";
+        }else{
+          document.getElementById("mensajeFinal").innerText = "¡Felicidades, ganaste " + ganador + " guaraníes!";
+        }
       }else{
         document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
       }
