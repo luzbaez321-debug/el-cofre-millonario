@@ -2,85 +2,92 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial‑scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>El Cofre Millonario</title>
   <style>
     * {
       margin: 0;
       padding: 0;
-      box‑sizing: border‑box;
+      box-sizing: border-box;
     }
     body {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      font‑family: Arial, Helvetica, sans‑serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
     .pantallaInicio {
       width: 100%;
       height: 100%;
-      background‑color: #e63946;
+      background-image: url('pantalla_inicio.png');
+      background-size: cover;
+      background-position: center;
       display: flex;
-      align‑items: center;
-      justify‑content: center;
-      flex‑direction: column;
-      gap: 30px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
     }
     .botonIniciar {
       padding: 16px 30px;
-      font‑size: 22px;
-      font‑weight: bold;
-      background‑color: #ffcc00;
+      font-size: 22px;
+      font-weight: bold;
+      background-color: #ffcc00;
       border: none;
-      border‑radius: 12px;
+      border-radius: 12px;
       cursor: pointer;
     }
     .tableroJuego {
       width: 100%;
       height: 100%;
-      background‑color: #1d3557;
+      background-image: url('fondo_tablero.png');
+      background-size: cover;
+      background-position: center;
       display: none;
-      flex‑direction: column;
-      align‑items: center;
-      justify‑content: center;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
     .grilla {
       display: grid;
-      grid‑template‑columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       width: 85%;
-      max‑width: 500px;
+      max-width: 500px;
     }
     .cofre {
-      aspect‑ratio: 1 / 1;
-      background‑color: #457b9d;
+      aspect-ratio: 1 / 1;
+      background-color: rgba(69, 123, 157, 0.9);
       cursor: pointer;
       position: relative;
     }
     .cofre.abierto {
-      background‑color: #a8dadc;
+      background-color: rgba(168, 218, 220, 0.9);
     }
     .montoPremio {
       position: absolute;
       top: 50%;
       left: 50%;
-      transform: translate(‑50%, ‑50%);
-      font‑size: 12px;
-      font‑weight: bold;
+      transform: translate(-50%, -50%);
+      font-size: 12px;
+      font-weight: bold;
       color: black;
-      text‑align: center;
+      text-align: center;
     }
     .mensajeFinal {
-      margin‑top: 25px;
-      font‑size: 20px;
-      font‑weight: bold;
+      margin-top: 25px;
+      font-size: 20px;
+      font-weight: bold;
       color: white;
-      text‑align: center;
+      text-align: center;
       padding: 0 10px;
     }
   </style>
 </head>
 <body>
+  <audio id="sonidoVoltear" preload="auto">
+    <source src="sonido_voltear.mp3" type="audio/mpeg">
+  
+
   <div class="pantallaInicio" id="pantallaInicio">
     <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
   </div>
@@ -96,20 +103,23 @@
     let cofresAbiertos = 0;
     const totalCofres = 9;
 
+    function reproducirVoltear(){
+      const audio = document.getElementById('sonidoVoltear');
+      audio.currentTime = 0;
+      audio.play().catch(e => {});
+    }
+
     function generarArregloPartida(){
       let arreglo = [];
       let contador = {};
-      // Elegimos aleatoriamente cuál será el único premio ganador de esta partida (el que tendrá 3)
       const indiceGanador = Math.floor(Math.random() * montosDisponibles.length);
       const montoGanadorPartida = montosDisponibles[indiceGanador];
 
-      // Agregamos las 3 repeticiones del premio ganador
       for(let i = 0; i < 3; i++){
         arreglo.push(montoGanadorPartida);
         contador[montoGanadorPartida] = 3;
       }
 
-      // Los restantes 6 espacios, TODOS LOS DEMÁS MONTOS MÁXIMO 2 VECES
       while(arreglo.length < 9){
         const montoElegido = montosDisponibles[Math.floor(Math.random() * montosDisponibles.length)];
         const cantidadActual = contador[montoElegido] || 0;
@@ -119,7 +129,6 @@
         }
       }
 
-      // Mezclamos todo para que quede aleatorio en los 9 cofres
       for(let i = arreglo.length - 1; i > 0; i--){
         const j = Math.floor(Math.random() * (i + 1));
         [arreglo[i], arreglo[j]] = [arreglo[j], arreglo[i]];
@@ -148,6 +157,7 @@
 
         div.onclick = function(){
           if(!div.classList.contains("abierto")){
+            reproducirVoltear();
             div.classList.add("abierto");
             const textoMonto = document.createElement("span");
             textoMonto.classList.add("montoPremio");
