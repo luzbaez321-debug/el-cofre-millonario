@@ -19,7 +19,9 @@
     .pantallaInicio {
       width: 100%;
       height: 100%;
-      background-color: #e63946;
+      background-image: url('pantalla_inicio.png');
+      background-size: cover;
+      background-position: center;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -97,6 +99,9 @@
     let abiertos = 0;
     const total = 9;
 
+    const sonidoVoltear = new Audio("sonido_voltear.mp3");
+    sonidoVoltear.volume = 0.7;
+
     function iniciarJuego(){
       document.getElementById("pantallaInicio").style.display = "none";
       document.getElementById("tableroJuego").style.display = "flex";
@@ -120,6 +125,9 @@
 
         cuadro.onclick = function(){
           if(!cuadro.classList.contains("abierto")){
+            sonidoVoltear.currentTime = 0;
+            sonidoVoltear.play();
+
             cuadro.classList.add("abierto");
             const texto = document.createElement("span");
             texto.classList.add("montoPremio");
@@ -159,6 +167,11 @@
       if(ganador !== null){
         if(ganador === 5000){
           document.getElementById("mensajeFinal").innerText = "¡Felicidades, ganaste OTRO TICKET!";
+          setTimeout(() => {
+            document.getElementById("tableroJuego").style.display = "none";
+            document.getElementById("pantallaInicio").style.display = "flex";
+            document.getElementById("pantallaInicio").innerHTML = `<button class="botonIniciar" onclick="iniciarJuego()">INICIAR TU NUEVO JUEGO</button>`;
+          }, 2500);
         }else{
           document.getElementById("mensajeFinal").innerText = "¡Felicidades, ganaste " + ganador + " guaraníes!";
         }
