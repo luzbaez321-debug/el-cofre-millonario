@@ -124,18 +124,21 @@
     function generarArregloPartida(){
       let arreglo = [];
       let contador = {};
-      const indiceGanador = Math.floor(Math.random() * montosDisponibles.length);
-      const montoGanadorPartida = montosDisponibles[indiceGanador];
+      const hayGanador = Math.random() < 0.5;
 
-      for(let i = 0; i < 3; i++){
-        arreglo.push(montoGanadorPartida);
-        contador[montoGanadorPartida] = 3;
+      if(hayGanador){
+        const indiceGanador = Math.floor(Math.random() * montosDisponibles.length);
+        const montoGanadorPartida = montosDisponibles[indiceGanador];
+        for(let i = 0; i < 3; i++){
+          arreglo.push(montoGanadorPartida);
+          contador[montoGanadorPartida] = 3;
+        }
       }
 
       while(arreglo.length < 9){
         const montoElegido = montosDisponibles[Math.floor(Math.random() * montosDisponibles.length)];
         const cantidadActual = contador[montoElegido] || 0;
-        if(montoElegido !== montoGanadorPartida && cantidadActual < 2){
+        if(cantidadActual < 2){
           contador[montoElegido] = cantidadActual + 1;
           arreglo.push(montoElegido);
         }
