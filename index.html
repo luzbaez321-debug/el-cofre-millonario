@@ -124,6 +124,10 @@ body {
 </head>
 <body>
 
+  <audio id="sonidoVoltear" preload="auto">
+    <source src="sonido_voltear.mp3" type="audio/mpeg">
+  
+
   <div id="pantallaInicio">
     <button class="botonIniciar" onclick="irAlJuego()">INICIAR JUEGO</button>
   </div>
@@ -137,6 +141,7 @@ body {
 const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
 const contenedor = document.getElementById("contenedorCofres");
 const cajaMensaje = document.getElementById("mensajeFinal");
+const sonidoVoltear = document.getElementById("sonidoVoltear");
 let cantidadAbiertos = 0;
 const totalCofres = 9;
 let listaPremiosAbiertos = [];
@@ -162,6 +167,8 @@ function generarCofres(){
     cofre.onclick = function(){
       if(cofre.classList.contains("girado")) return;
       cofre.classList.add("girado");
+      sonidoVoltear.currentTime = 0;
+      sonidoVoltear.play();
       listaPremiosAbiertos.push(valorAleatorio);
       cantidadAbiertos++;
 
