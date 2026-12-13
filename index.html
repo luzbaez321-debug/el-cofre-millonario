@@ -4,218 +4,137 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>El Cofre Millonario</title>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
-      authDomain: "el-cofre-millonario.firebaseapp.com",
-      projectId: "el-cofre-millonario",
-      storageBucket: "el-cofre-millonario.firebasestorage.app",
-      messagingSenderId: "523504604815",
-      appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    window.db = db;
-  </script>
-
-  <link rel="preload" as="image" href="Pantalla_inicio.png" fetchpriority="high">
-  <link rel="preload" as="image" href="fondo_tablero.png">
-  <link rel="preload" as="image" href="cofre_cerrado.png">
-  <link rel="preload" as="image" href="cofre_abierto.png">
-
   <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-body {
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-#pantallaInicio {
-  width: 100%;
-  height: 100%;
-  background-image: url('Pantalla_inicio.png');
-  background-size: cover;
-  background-position: top center;
-  background-repeat: no-repeat;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 120px;
-}
-.botonIniciar {
-  padding: 16px 50px;
-  font-size: 24px;
-  font-weight: 900;
-  background: linear-gradient(145deg,#ffd700,#ff9500);
-  color:#000;
-  border: 4px solid #cc7700;
-  border-radius:50px;
-  cursor:pointer;
-  z-index: 20;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
-}
-
-#pantallaJuego {
-  width: 100%;
-  height: 100%;
-  background-image: url('fondo_tablero.png');
-  background-size: cover;
-  background-position: center;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  padding: 20px;
-}
-.cofres-container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  width: 90%;
-  max-width: 520px;
-  aspect-ratio: 1 / 1;
-  margin-bottom: 20px;
-}
-.cofre {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  transition: transform 0.6s ease;
-}
-.cofre.girado {
-  transform: rotateY(180deg);
-}
-.cofre-frente, .cofre-reverso {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
-  border-radius: 10px;
-}
-.cofre-reverso {
-  transform: rotateY(180deg);
-}
-.cofre img {
-  width: 90%;
-  height: 90%;
-  object-fit: contain;
-  margin: auto;
-  display: block;
-}
-.premio-texto {
-  position: absolute;
-  top: 75%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 20px;
-  font-weight: 900;
-  color: #000000;
-  z-index: 10;
-}
-#mensajeFinal {
-  width: 90%;
-  max-width: 520px;
-  padding: 15px;
-  background-color: rgba(255, 215, 0, 0.9);
-  border-radius: 15px;
-  text-align: center;
-  font-size: 22px;
-  font-weight: 900;
-  color: #000;
-  display: none;
-}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .pantallaInicio {
+      width: 100%;
+      height: 100%;
+      background-image: url('pantalla_inicio.png');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .botonIniciar {
+      margin-bottom: 80px;
+      padding: 14px 24px;
+      font-size: 20px;
+      font-weight: bold;
+      background-color: #ffcc00;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .tableroJuego {
+      width: 100%;
+      height: 100%;
+      background-image: url('fondo_tablero.png');
+      background-size: cover;
+      background-position: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .grilla {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 85%;
+      max-width: 500px;
+    }
+    .cofre {
+      aspect-ratio: 1 / 1;
+      background-image: url('cofre_cerrado.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      cursor: pointer;
+    }
+    .cofre.abierto {
+      background-image: url('cofre_abierto.png');
+    }
+    .mensajeFinal {
+      margin-top: 25px;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      text-shadow: 1px 1px 3px black;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-
-  <div id="pantallaInicio">
-    <button class="botonIniciar" onclick="irAlJuego()">INICIAR JUEGO</button>
+  <div class="pantallaInicio" id="pantallaInicio">
+    <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
   </div>
 
-  <div id="pantallaJuego">
-    <div class="cofres-container" id="contenedorCofres"></div>
-    <div id="mensajeFinal"></div>
+  <div class="tableroJuego" id="tableroJuego">
+    <div class="grilla" id="grillaCofres"></div>
+    <div class="mensajeFinal" id="mensajeFinal"></div>
   </div>
 
-  <script>
-const premios = [10000, 20000, 30000, 40000, 50000, 100000, 150000, 200000, 500000, 1000000];
-const contenedor = document.getElementById("contenedorCofres");
-const cajaMensaje = document.getElementById("mensajeFinal");
-let sonidoVoltear;
-let cantidadAbiertos = 0;
-const totalCofres = 9;
-let listaPremiosAbiertos = [];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-function irAlJuego(){
-  sonidoVoltear = new Audio("sonido_voltear.mp3");
-  sonidoVoltear.volume = 0.7;
-  document.getElementById("pantallaInicio").style.display = "none";
-  document.getElementById("pantallaJuego").style.display = "flex";
-  generarCofres();
-}
+    const firebaseConfig = {
+      apiKey: "TU_APIKEY",
+      authDomain: "TU_AUTHDOMAIN",
+      projectId: "TU_PROJECTID",
+      storageBucket: "TU_STORAGEBUCKET",
+      messagingSenderId: "TU_MESSAGINGSENDERID",
+      appId: "TU_APPID"
+    };
 
-function generarCofres(){
-  cantidadAbiertos = 0;
-  listaPremiosAbiertos = [];
-  cajaMensaje.style.display = "none";
-  contenedor.innerHTML = "";
-  for(let i = 0; i < totalCofres; i++){
-    const cofre = document.createElement("div");
-    cofre.className = "cofre";
-    const valorAleatorio = premios[Math.floor(Math.random() * premios.length)];
-    cofre.innerHTML = `
-      <div class="cofre-frente">
-        <img src="cofre_cerrado.png" alt="Cofre cerrado">
-      </div>
-      <div class="cofre-reverso">
-        <img src="cofre_abierto.png" alt="Cofre abierto">
-        <div class="premio-texto">${valorAleatorio.toLocaleString()}</div>
-      </div>
-    `;
-    cofre.onclick = function(){
-      if(cofre.classList.contains("girado")) return;
-      cofre.classList.add("girado");
-      sonidoVoltear.currentTime = 0;
-      sonidoVoltear.play().catch(e => {});
-      listaPremiosAbiertos.push(valorAleatorio);
-      cantidadAbiertos++;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-      if(cantidadAbiertos === totalCofres){
-        setTimeout(() => {
-          const conteo = {};
-          let ganador = null;
-          for(const monto of listaPremiosAbiertos){
-            conteo[monto] = (conteo[monto] || 0) + 1;
-            if(conteo[monto] >= 3){
-              ganador = monto;
+    let cofresAbiertos = 0;
+    const totalCofres = 9;
+
+    function iniciarJuego(){
+      document.getElementById("pantallaInicio").style.display = "none";
+      document.getElementById("tableroJuego").style.display = "flex";
+      crearCofres();
+    }
+
+    function crearCofres(){
+      const grilla = document.getElementById("grillaCofres");
+      grilla.innerHTML = "";
+      cofresAbiertos = 0;
+      document.getElementById("mensajeFinal").innerText = "";
+
+      for(let i = 0; i < totalCofres; i++){
+        const div = document.createElement("div");
+        div.classList.add("cofre");
+        div.onclick = function(){
+          if(!div.classList.contains("abierto")){
+            div.classList.add("abierto");
+            cofresAbiertos++;
+            if(cofresAbiertos === totalCofres){
+              setTimeout(()=>{
+                document.getElementById("mensajeFinal").innerText = "¡Terminaste de abrir todos los cofres!";
+              }, 300);
             }
           }
-          if(ganador !== null){
-            cajaMensaje.innerText = `🎉 ¡FELICIDADES! GANASTE Gs ${ganador.toLocaleString()} 🤑`;
-          }else{
-            cajaMensaje.innerText = `😞 SIN PREMIO, SUERTE PARA LA PRÓXIMA! 🥰`;
-          }
-          cajaMensaje.style.display = "block";
-        }, 800);
+        }
+        grilla.appendChild(div);
       }
     }
-    contenedor.appendChild(cofre);
-  }
-}
   </script>
 </body>
 </html>
