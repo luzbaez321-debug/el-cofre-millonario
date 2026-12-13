@@ -19,9 +19,7 @@
     .pantallaInicio {
       width: 100%;
       height: 100%;
-      background-image: url('pantalla_inicio.png');
-      background-size: cover;
-      background-position: center;
+      background-color: #e63946;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -40,9 +38,7 @@
     .tableroJuego {
       width: 100%;
       height: 100%;
-      background-image: url('fondo_tablero.png');
-      background-size: cover;
-      background-position: center;
+      background-color: #1d3557;
       display: none;
       flex-direction: column;
       align-items: center;
@@ -57,12 +53,12 @@
     }
     .cofre {
       aspect-ratio: 1 / 1;
-      background-color: rgba(69, 123, 157, 0.9);
+      background-color: #457b9d;
       cursor: pointer;
       position: relative;
     }
     .cofre.abierto {
-      background-color: rgba(168, 218, 220, 0.9);
+      background-color: #a8dadc;
     }
     .montoPremio {
       position: absolute;
@@ -85,9 +81,6 @@
   </style>
 </head>
 <body>
-  <audio id="sonidoVoltear" preload="auto">
-    <source src="sonido_voltear.mp3" type="audio/mpeg">
-  
 
   <div class="pantallaInicio" id="pantallaInicio">
     <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
@@ -98,17 +91,26 @@
     <div class="mensajeFinal" id="mensajeFinal"></div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
+      authDomain: "el-cofre-millonario.firebaseapp.com",
+      projectId: "el-cofre-millonario",
+      storageBucket: "el-cofre-millonario.firebasestorage.app",
+      messagingSenderId: "523504604815",
+      appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
     const montosDisponibles = [5000, 10000, 15000, 20000, 50000, 150000];
     let valoresCofres = [];
     let cofresAbiertos = 0;
     const totalCofres = 9;
-
-    function reproducirVoltear(){
-      const audio = document.getElementById('sonidoVoltear');
-      audio.currentTime = 0;
-      audio.play().catch(e => {});
-    }
 
     function generarCodigoUnico(){
       const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -167,7 +169,6 @@
 
         div.onclick = function(){
           if(!div.classList.contains("abierto")){
-            reproducirVoltear();
             div.classList.add("abierto");
             const textoMonto = document.createElement("span");
             textoMonto.classList.add("montoPremio");
@@ -215,10 +216,25 @@
         }, 2500);
       }else if(montoGanado !== null){
         const codigoGanador = generarCodigoUnico();
-        document.getElementById("mensajeFinal").innerHTML = 
-        `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
-        CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
-        Envía este código a tu vendedora para reclamar tu premio`;
+        db.collection("ganadores").add({
+          codigo: codigoGanador,
+          monto: montoGanado,
+          fecha: new Date(),
+          reclamado: false
+        })
+        .then(() => {
+          document.getElementById("mensajeFinal").innerHTML = 
+          `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
+          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
+          Envía este código a tu vendedora para reclamar tu premio`;
+        })
+        .catch((error) => {
+          console.error("Error al guardar:", error);
+          document.getElementById("mensajeFinal").innerHTML = 
+          `¡Felicidades, ganaste ${montoGanado} guaraníes!<br><br>
+          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
+          (Error al guardar en la base de datos, envía igual el código)`;
+        });
       }else{
         document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
       }
