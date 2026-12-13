@@ -88,7 +88,15 @@
   </div>
 
   <script>
-    const premiosDisponibles = [5000, 10000, 15000, 20000, 50000, 150000];
+    const limitesPorMonto = {
+      5000: 3,
+      10000: 3,
+      15000: 3,
+      20000: 3,
+      50000: 3,
+      150000: 3
+    };
+
     let valoresCofres = [];
     let cofresAbiertos = 0;
     const totalCofres = 9;
@@ -102,6 +110,23 @@
       return codigo;
     }
 
+    function generarArregloPartida(){
+      let arreglo = [];
+      let contadorActual = {};
+      const montos = Object.keys(limitesPorMonto).map(Number);
+
+      while(arreglo.length < 9){
+        const montoElegido = montos[Math.floor(Math.random() * montos.length)];
+        const cantidadActual = contadorActual[montoElegido] || 0;
+
+        if(cantidadActual < limitesPorMonto[montoElegido]){
+          contadorActual[montoElegido] = cantidadActual + 1;
+          arreglo.push(montoElegido);
+        }
+      }
+      return arreglo;
+    }
+
     function iniciarJuego(){
       document.getElementById("pantallaInicio").style.display = "none";
       document.getElementById("tableroJuego").style.display = "flex";
@@ -113,12 +138,10 @@
       grilla.innerHTML = "";
       cofresAbiertos = 0;
       document.getElementById("mensajeFinal").innerText = "";
-      valoresCofres = [];
+      valoresCofres = generarArregloPartida();
 
       for(let i = 0; i < totalCofres; i++){
-        const valorAleatorio = premiosDisponibles[Math.floor(Math.random() * premiosDisponibles.length)];
-        valoresCofres.push(valorAleatorio);
-
+        const valorAleatorio = valoresCofres[i];
         const div = document.createElement("div");
         div.classList.add("cofre");
         div.dataset.valor = valorAleatorio;
