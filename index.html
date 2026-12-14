@@ -2,87 +2,87 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial‑scale=1.0">
   <title>El Cofre Millonario</title>
   <style>
     * {
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
+      box-sizing: border‑box;
     }
     body {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Arial, Helvetica, sans‑serif;
     }
     .pantallaInicio {
       width: 100%;
       height: 100%;
-      background-image: url('pantalla_inicio.png');
-      background-size: cover;
-      background-position: center;
+      background‑image: url('pantalla_inicio.png');
+      background‑size: cover;
+      background‑position: center;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
+      align‑items: center;
+      justify‑content: center;
+      flex‑direction: column;
       gap: 30px;
     }
     .botonIniciar {
       padding: 16px 30px;
-      font-size: 22px;
-      font-weight: bold;
-      background-color: #ffcc00;
+      font‑size: 22px;
+      font‑weight: bold;
+      background‑color: #ffcc00;
       border: none;
-      border-radius: 12px;
+      border‑radius: 12px;
       cursor: pointer;
     }
     .tableroJuego {
       width: 100%;
       height: 100%;
-      background-image: url('fondo_tablero.png');
-      background-size: cover;
-      background-position: center;
+      background‑image: url('fondo_tablero.png');
+      background‑size: cover;
+      background‑position: center;
       display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      flex‑direction: column;
+      align‑items: center;
+      justify‑content: center;
     }
     .grilla {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid‑template‑columns: repeat(3, 1fr);
       gap: 12px;
       width: 85%;
-      max-width: 500px;
+      max‑width: 500px;
     }
     .cofre {
-      aspect-ratio: 1 / 1;
-      background-image: url('cofre_cerrado.png');
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
+      aspect‑ratio: 1 / 1;
+      background‑image: url('cofre_cerrado.png');
+      background‑size: contain;
+      background‑repeat: no‑repeat;
+      background‑position: center;
       cursor: pointer;
       position: relative;
     }
     .cofre.abierto {
-      background-image: url('cofre_abierto.png');
+      background‑image: url('cofre_abierto.png');
     }
     .montoPremio {
       position: absolute;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 12px;
-      font-weight: bold;
+      transform: translate(‑50%, ‑50%);
+      font‑size: 12px;
+      font‑weight: bold;
       color: black;
-      text-align: center;
+      text‑align: center;
     }
     .mensajeFinal {
-      margin-top: 25px;
-      font-size: 20px;
-      font-weight: bold;
+      margin‑top: 25px;
+      font‑size: 20px;
+      font‑weight: bold;
       color: white;
-      text-align: center;
+      text‑align: center;
       padding: 0 10px;
     }
   </style>
@@ -98,98 +98,143 @@
     <div class="mensajeFinal" id="mensajeFinal"></div>
   </div>
 
-  <script>
-    let sonidoVoltear = new Audio('sonido_voltear.mp3');
-    let cofresAbiertos = 0;
-    let ganadorTicketExtra = false;
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑app‑compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑firestore‑compat.js"></script>
 
-    const premiosDisponibles = [
-      {nombre:"OTRO TICKET",valor:"OTRO TICKET"},
-      {nombre:"10000 Gs",valor:10000},
-      {nombre:"15000 Gs",valor:15000},
-      {nombre:"20000 Gs",valor:20000},
-      {nombre:"50000 Gs",valor:50000},
-      {nombre:"150000 Gs",valor:150000}
-    ];
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
+      authDomain: "el‑cofre‑millonario.firebaseapp.com",
+      projectId: "el‑cofre‑millonario",
+      storageBucket: "el‑cofre‑millonario.firebasestorage.app",
+      messagingSenderId: "523504604815",
+      appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const premios = [5000, 10000, 15000, 20000, 50000, 150000];
+    let valores = [];
+    let abiertos = 0;
+    const total = 9;
+
+    const sonidoVoltear = new Audio("sonido_voltear.mp3");
+    sonidoVoltear.volume = 0.7;
+
+    function generarCodigoUnico(){
+      const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      let codigo = "ECM‑";
+      for(let i = 0; i < 8; i++){
+        codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+      }
+      return codigo;
+    }
 
     function iniciarJuego(){
-      document.getElementById('pantallaInicio').style.display = 'none';
-      document.getElementById('tableroJuego').style.display = 'flex';
-      generarTablero();
+      document.getElementById("pantallaInicio").style.display = "none";
+      document.getElementById("tableroJuego").style.display = "flex";
+      crearTablero();
     }
 
-    function generarTablero(){
-      const grilla = document.getElementById('grillaCofres');
-      grilla.innerHTML = '';
-      cofresAbiertos = 0;
-      ganadorTicketExtra = false;
+    function crearTablero(){
+      const grilla = document.getElementById("grillaCofres");
+      grilla.innerHTML = "";
+      abiertos = 0;
+      document.getElementById("mensajeFinal").innerText = "";
+      valores = [];
 
-      let valoresTablero = [];
-      for(let i = 0; i < 9; i++){
-        valoresTablero.push(premiosDisponibles[Math.floor(Math.random() * premiosDisponibles.length)]);
+      const hayGanador = Math.random() < 0.5;
+
+      if(hayGanador){
+        const premioGanador = premios[Math.floor(Math.random() * premios.length)];
+        for(let i = 0; i < 3; i++){
+          valores.push(premioGanador);
+        }
       }
 
-      valoresTablero.forEach((premio, indice) => {
-        const divCofre = document.createElement('div');
-        divCofre.classList.add('cofre');
-        divCofre.dataset.premio = JSON.stringify(premio);
-        divCofre.onclick = () => abrirCofre(divCofre);
-        grilla.appendChild(divCofre);
-      })
-    }
+      while(valores.length < total){
+        const seleccionado = premios[Math.floor(Math.random() * premios.length)];
+        const cantidadActual = valores.filter(v => v === seleccionado).length;
+        if(cantidadActual < 2){
+          valores.push(seleccionado);
+        }
+      }
 
-    function abrirCofre(elemento){
-      if(elemento.classList.contains('abierto')) return;
-      sonidoVoltear.play();
-      elemento.classList.add('abierto');
-      const premio = JSON.parse(elemento.dataset.premio);
-      const texto = document.createElement('div');
-      texto.classList.add('montoPremio');
-      texto.innerText = premio.nombre;
-      elemento.appendChild(texto);
-      cofresAbiertos++;
+      valores.sort(() => Math.random() - 0.5);
 
-      if(cofresAbiertos === 9){
-        verificarGanador();
+      for(let i = 0; i < total; i++){
+        const cuadro = document.createElement("div");
+        cuadro.classList.add("cofre");
+
+        cuadro.onclick = function(){
+          if(!cuadro.classList.contains("abierto")){
+            sonidoVoltear.currentTime = 0;
+            sonidoVoltear.play();
+
+            cuadro.classList.add("abierto");
+            const texto = document.createElement("span");
+            texto.classList.add("montoPremio");
+            if(valores[i] === 5000){
+              texto.innerText = "OTRO TICKET";
+            }else{
+              texto.innerText = valores[i] + " Gs";
+            }
+            cuadro.appendChild(texto);
+            abiertos++;
+
+            if(abiertos === total){
+              setTimeout(() => {
+                verificarResultado();
+              }, 300);
+            }
+          }
+        }
+        grilla.appendChild(cuadro);
       }
     }
 
-    function verificarGanador(){
-      const todosCofres = document.querySelectorAll('.cofre');
-      const conteo = {};
-      todosCofres.forEach(c => {
-        const p = JSON.parse(c.dataset.premio);
-        if(!conteo[p.nombre]) conteo[p.nombre] = 0;
-        conteo[p.nombre]++;
-      })
+    function verificarResultado(){
+      const contador = {};
+      valores.forEach(num => {
+        contador[num] = (contador[num] || 0) + 1;
+      });
 
-      let hayGanador = false;
-      let nombreGanador = "";
-
-      for(const clave in conteo){
-        if(conteo[clave] >= 3){
-          hayGanador = true;
-          nombreGanador = clave;
+      let ganador = null;
+      for(const monto in contador){
+        if(contador[monto] >= 3){
+          ganador = Number(monto);
           break;
         }
       }
 
-      const cajaMensaje = document.getElementById('mensajeFinal');
-      if(hayGanador){
-        if(nombreGanador === "OTRO TICKET"){
-          ganadorTicketExtra = true;
-          cajaMensaje.innerHTML = `🎉 FELICIDADES, GANASTE OTRO TICKET! <br> <button onclick="generarNuevaPartida()">JUGAR NUEVAMENTE</button>`;
+      if(ganador !== null){
+        if(ganador === 5000){
+          document.getElementById("mensajeFinal").innerText = "¡Felicidades, ganaste OTRO TICKET!";
+          setTimeout(() => {
+            document.getElementById("tableroJuego").style.display = "none";
+            document.getElementById("pantallaInicio").style.display = "flex";
+            document.getElementById("pantallaInicio").innerHTML = `<button class="botonIniciar" onclick="iniciarJuego()">INICIAR TU NUEVO JUEGO</button>`;
+          }, 2500);
         }else{
-          cajaMensaje.innerText = `🎉 FELICIDADES, GANASTE ${nombreGanador}!`;
+          const codigoGanador = generarCodigoUnico();
+          document.getElementById("mensajeFinal").innerHTML = 
+          `¡Felicidades, te ganaste ${ganador} guaraníes!<br><br>
+          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
+          Envía este código a tu vendedora para reclamar tu premio`;
+          db.collection("ganadores").add({
+            codigo: codigoGanador,
+            monto: ganador,
+            fecha: new Date(),
+            reclamado: false
+          })
+          .catch((error) => {
+            console.log("Error al guardar en Firebase:", error);
+          });
         }
       }else{
-        cajaMensaje.innerText = "😞 SIN PREMIO, SUERTE PARA LA PRÓXIMA";
+        document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
       }
-    }
-
-    function generarNuevaPartida(){
-      document.getElementById('mensajeFinal').innerText = "";
-      generarTablero();
     }
   </script>
 </body>
