@@ -55,12 +55,15 @@
     }
     .cofre {
       aspect-ratio: 1 / 1;
-      background-color: #457b9d;
+      background-image: url('cofre_cerrado.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
       cursor: pointer;
       position: relative;
     }
     .cofre.abierto {
-      background-color: #a8dadc;
+      background-image: url('cofre_abierto.png');
     }
     .montoPremio {
       position: absolute;
@@ -221,13 +224,13 @@
           })
           .then(() => {
             document.getElementById("mensajeFinal").innerHTML = 
-            `¡Felicidades, ganaste ${ganador} guaraníes!<br><br>
+            `¡Felicidades, te ganaste ${ganador} guaraníes!<br><br>
             CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
             Envía este código a tu vendedora para reclamar tu premio`;
           })
           .catch((error) => {
             document.getElementById("mensajeFinal").innerHTML = 
-            `¡Felicidades, ganaste ${ganador} guaraníes!<br><br>
+            `¡Felicidades, te ganaste ${ganador} guaraníes!<br><br>
             CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
             (Error al guardar en la base de datos, envía igual el código)`;
           });
