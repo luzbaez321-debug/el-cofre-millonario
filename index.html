@@ -72,7 +72,7 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
       color: black;
       text-align: center;
@@ -114,7 +114,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    const premios = [5000, 10000, 15000, 20000, 50000, 150000];
+    // ✅ LISTA DE PREMIOS EXACTAMENTE COMO ME PEDISTE
+    const premios = [5000, 10000, 20000, 30000, 50000, 100000, 200000, 500000, 1000000];
     let valores = [];
     let abiertos = 0;
     const total = 9;
@@ -179,7 +180,7 @@
             if(valores[i] === 5000){
               texto.innerText = "OTRO TICKET";
             }else{
-              texto.innerText = valores[i] + " Gs";
+              texto.innerText = valores[i].toLocaleString() + " Gs";
             }
             cuadro.appendChild(texto);
             abiertos++;
@@ -217,7 +218,7 @@
         }else{
           const codigoGanador = generarCodigoUnico();
           document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, te ganaste ${ganador} guaraníes!<br><br>
+          `¡Felicidades, te ganaste ${ganador.toLocaleString()} guaraníes!<br><br>
           CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
           Envía este código a tu vendedora para reclamar tu premio`;
 
