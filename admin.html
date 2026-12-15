@@ -7,9 +7,7 @@
   <title>Administración - El Cofre Millonario</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       font-family: Arial, sans-serif;
@@ -41,9 +39,7 @@
       font-size: 16px;
     }
 
-    input {
-      border: 1px solid #ccc;
-    }
+    input { border: 1px solid #ccc; }
 
     button {
       border: none;
@@ -58,9 +54,7 @@
       cursor: not-allowed;
     }
 
-    .salir {
-      background: #777;
-    }
+    .salir { background: #777; }
 
     .tarjeta {
       border: 1px solid #ddd;
@@ -75,9 +69,7 @@
       color: #a36d14;
     }
 
-    .aprobada {
-      color: green;
-    }
+    .aprobada { color: green; }
 
     .error {
       color: #b00020;
@@ -97,9 +89,7 @@
       color: #666;
     }
 
-    #panel {
-      display: none;
-    }
+    #panel { display: none; }
   </style>
 </head>
 
@@ -113,20 +103,10 @@
   <div id="login">
     <h3>Ingresar como administradora</h3>
 
-    <input
-      type="email"
-      id="email"
-      placeholder="Correo electrónico"
-    >
-
-    <input
-      type="password"
-      id="password"
-      placeholder="Contraseña"
-    >
+    <input type="email" id="email" placeholder="Correo electrónico">
+    <input type="password" id="password" placeholder="Contraseña">
 
     <button id="btnIngresar">Ingresar</button>
-
     <p id="mensajeLogin"></p>
   </div>
 
@@ -134,32 +114,23 @@
 
     <p id="bienvenida"></p>
 
-    <button id="btnActualizar">
-      Actualizar solicitudes
-    </button>
-
-    <button id="btnSalir" class="salir">
-      Cerrar sesión
-    </button>
+    <button id="btnActualizar">Actualizar solicitudes</button>
+    <button id="btnSalir" class="salir">Cerrar sesión</button>
 
     <h2>Diagnóstico de Firebase</h2>
 
     <div class="info">
       <p id="conexion">Comprobando conexión...</p>
       <p id="cantidad">Cantidad de registros: pendiente</p>
-      <p id="pruebaDirecta">Comprobación de la vendedora de prueba: pendiente</p>
+      <p id="pruebaDirecta">Comprobación de la vendedora: pendiente</p>
     </div>
 
     <h2>Solicitudes de Vendedoras</h2>
 
-    <div id="listaVendedoras">
-      Cargando...
-    </div>
-
+    <div id="listaVendedoras">Cargando...</div>
     <p id="mensajeError" class="error"></p>
 
   </div>
-
 </div>
 
 <script type="module">
@@ -177,9 +148,9 @@
   import {
     getFirestore,
     collection,
-    getDocs,
+    getDocsFromServer,
     doc,
-    getDoc,
+    getDocFromServer,
     updateDoc
   } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -194,8 +165,6 @@
   };
 
   const ADMIN_UID = "Tg8WSB2eInZr8UxnIRE35T90e172";
-
-  // UID de la cuenta de prueba que estamos investigando.
   const SELLER_TEST_UID = "7i2tcOUiQlVwmQZ9dkwicfSafxv1";
 
   const app = initializeApp(firebaseConfig);
@@ -208,32 +177,41 @@
   const listaVendedoras = document.getElementById("listaVendedoras");
   const mensajeError = document.getElementById("mensajeError");
 
-  document.getElementById("btnIngresar").addEventListener("click", ingresar);
+  const conexion = document.getElementById("conexion");
+  const cantidad = document.getElementById("cantidad");
+  const pruebaDirecta = document.getElementById("pruebaDirecta");
 
-  document.getElementById("btnSalir").addEventListener("click", async () => {
-    await signOut(auth);
-  });
 
-  document.getElementById("btnActualizar").addEventListener("click", () => {
-    cargarVendedoras();
-  });
+  document.getElementById("btnIngresar")
+    .addEventListener("click", ingresar);
+
+  document.getElementById("btnSalir")
+    .addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+  document.getElementById("btnActualizar")
+    .addEventListener("click", cargarVendedoras);
 
 
   async function ingresar() {
+
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
     mensajeLogin.textContent = "";
 
     if (!email || !password) {
-      mensajeLogin.textContent = "Completá el correo y la contraseña.";
+      mensajeLogin.textContent =
+        "Completá el correo y la contraseña.";
       return;
     }
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (error) {
-      mensajeLogin.textContent = "Error al ingresar: " + error.code + " - " + error.message;
+      mensajeLogin.textContent =
+        "Error al ingresar: " + error.code + " - " + error.message;
     }
   }
 
@@ -248,7 +226,8 @@
 
     if (user.uid !== ADMIN_UID) {
       await signOut(auth);
-      mensajeLogin.textContent = "Acceso denegado. Esta cuenta no es la administradora.";
+      mensajeLogin.textContent =
+        "Acceso denegado. Esta cuenta no es la administradora.";
       return;
     }
 
@@ -259,37 +238,38 @@
       "Sesión iniciada correctamente. UID: " + user.uid;
 
     await cargarVendedoras();
-
   });
 
 
   async function cargarVendedoras() {
 
-    listaVendedoras.textContent = "Consultando Firebase...";
+    listaVendedoras.textContent = "Consultando servidor de Firebase...";
     mensajeError.textContent = "";
 
-    document.getElementById("conexion").textContent =
-      "Proyecto conectado: " + firebaseConfig.projectId;
+    conexion.textContent =
+      "Proyecto configurado: " + firebaseConfig.projectId;
 
-    document.getElementById("cantidad").textContent =
-      "Cantidad de registros: consultando...";
-
-    document.getElementById("pruebaDirecta").textContent =
-      "Comprobación de la vendedora de prueba: consultando...";
+    cantidad.textContent = "Consultando servidor...";
+    pruebaDirecta.textContent = "Consultando UID de prueba...";
 
     try {
 
+      // Consulta obligatoria al servidor, no a la caché.
       const referencia = collection(db, "vendedoras");
-      const resultado = await getDocs(referencia);
+      const resultado = await getDocsFromServer(referencia);
 
-      document.getElementById("cantidad").textContent =
-        "Cantidad de registros encontrados: " + resultado.size;
+      conexion.textContent =
+        "Conexión con Firestore: consulta al servidor exitosa.";
+
+      cantidad.textContent =
+        "Cantidad de registros confirmados por el servidor: " +
+        resultado.size;
 
       listaVendedoras.replaceChildren();
 
       if (resultado.empty) {
         listaVendedoras.textContent =
-          "Firebase respondió correctamente, pero la colección vendedoras no contiene documentos visibles para esta cuenta.";
+          "El servidor confirmó que la colección vendedoras no tiene documentos.";
       }
 
       resultado.forEach((documento) => {
@@ -306,7 +286,8 @@
         id.textContent = "ID del documento: " + documento.id;
 
         const uid = document.createElement("p");
-        uid.textContent = "UID guardado: " + (datos.uid || "No tiene campo UID");
+        uid.textContent =
+          "UID guardado: " + (datos.uid || "No tiene campo UID");
 
         const estado = document.createElement("p");
         estado.className = "estado";
@@ -319,14 +300,13 @@
           estado.className = "estado aprobada";
         }
 
-        tarjeta.append(titulo, id, uid, estado);
-
         const fecha = document.createElement("p");
         fecha.className = "pequeno";
         fecha.textContent =
-          "Fecha de registro: " + (datos.fechaRegistro || "No registrada");
+          "Fecha de registro: " +
+          (datos.fechaRegistro || "No registrada");
 
-        tarjeta.appendChild(fecha);
+        tarjeta.append(titulo, id, uid, estado, fecha);
 
         if (datos.habilitada !== true) {
 
@@ -341,11 +321,10 @@
         }
 
         listaVendedoras.appendChild(tarjeta);
-
       });
 
 
-      // Comprobación individual del UID de prueba.
+      // Verificación directa de la cuenta de prueba.
       try {
 
         const referenciaPrueba = doc(
@@ -354,47 +333,52 @@
           SELLER_TEST_UID
         );
 
-        const documentoPrueba = await getDoc(referenciaPrueba);
+        const documentoPrueba =
+          await getDocFromServer(referenciaPrueba);
 
         if (documentoPrueba.exists()) {
 
-          const datosPrueba = documentoPrueba.data();
+          const datos = documentoPrueba.data();
 
-          document.getElementById("pruebaDirecta").textContent =
-            "Documento de prueba encontrado. Correo: " +
-            (datosPrueba.email || "Sin correo") +
+          pruebaDirecta.textContent =
+            "Documento encontrado. Correo: " +
+            (datos.email || "Sin correo") +
             ". Habilitada: " +
-            (datosPrueba.habilitada === true ? "Sí" : "No");
+            (datos.habilitada === true ? "Sí" : "No");
 
         } else {
 
-          document.getElementById("pruebaDirecta").textContent =
-            "No se encontró el documento con el UID de prueba: " +
-            SELLER_TEST_UID;
+          pruebaDirecta.textContent =
+            "El servidor respondió: no existe un documento con el UID de prueba.";
 
         }
 
-      } catch (errorPrueba) {
+      } catch (error) {
 
-        document.getElementById("pruebaDirecta").textContent =
-          "Error al consultar el UID de prueba: " +
-          errorPrueba.code + " - " + errorPrueba.message;
-
+        pruebaDirecta.textContent =
+          "Error de consulta directa: " +
+          error.code + " - " + error.message;
       }
 
     } catch (error) {
 
+      conexion.textContent =
+        "No se pudo confirmar la conexión con Firestore.";
+
+      cantidad.textContent =
+        "Consulta al servidor fallida.";
+
+      pruebaDirecta.textContent =
+        "No se pudo completar la consulta.";
+
       listaVendedoras.textContent =
-        "No se pudo cargar la colección.";
+        "No fue posible cargar las solicitudes.";
 
       mensajeError.textContent =
-        "Error de Firebase: " + error.code + " - " + error.message;
-
-      document.getElementById("cantidad").textContent =
-        "No se pudo determinar la cantidad de registros.";
+        "Error de Firebase: " +
+        error.code + " - " + error.message;
 
     }
-
   }
 
 
@@ -426,10 +410,9 @@
       boton.textContent = "Aprobar vendedora";
 
       mensajeError.textContent =
-        "Error al aprobar: " + error.code + " - " + error.message;
-
+        "Error al aprobar: " +
+        error.code + " - " + error.message;
     }
-
   }
 
 </script>
