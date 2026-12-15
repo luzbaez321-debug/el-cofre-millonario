@@ -19,7 +19,7 @@
     .pantallaInicio {
       width: 100%;
       height: 100%;
-      background-image: url('pantalla_inicio.png');
+      background-image: url('papanoel.jpg');
       background-size: cover;
       background-position: center;
       display: flex;
@@ -141,7 +141,7 @@
       const grilla = document.getElementById("grillaCofres");
       grilla.innerHTML = "";
       abiertos = 0;
-      document.getElementById("mensajeFinal").innerText = "";
+      document.getElementById("mensajeFinal").innerHTML = "";
       valores = [];
 
       const hayGanador = Math.random() < 0.5;
@@ -211,7 +211,9 @@
 
       if(ganador !== null){
         if(ganador === 5000){
-          document.getElementById("mensajeFinal").innerText = "¡Felicidades, ganaste OTRO TICKET! Presiona iniciar juego nuevamente";
+          document.getElementById("mensajeFinal").innerHTML = 
+          `¡Felicidades, ganaste OTRO TICKET!<br><br>
+          <button class="botonIniciar" onclick="iniciarJuego()">JUGAR NUEVAMENTE</button>`;
         }else{
           const codigoGanador = generarCodigoUnico();
           document.getElementById("mensajeFinal").innerHTML = 
