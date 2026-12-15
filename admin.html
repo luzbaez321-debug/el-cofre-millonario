@@ -1,44 +1,147 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel Administrador - El Cofre Millonario</title>
+
   <style>
-    body{font-family:Arial,sans-serif;padding:20px;background:#f8f0e3;}
-    .container{max-width:800px;margin:0 auto;background:white;padding:25px;border-radius:12px;box-shadow:0 2px 10px #0002;}
-    h1,h2{text-align:center;color:#b80000;}
-    button{padding:10px 18px;border:none;border-radius:8px;background:#b80000;color:white;font-weight:bold;cursor:pointer;margin:5px;}
-    button:hover{background:#900000;}
-    .box{border:1px solid #ddd;border-radius:10px;padding:15px;margin:15px 0;}
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f8f0e3;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #0002;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #b80000;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #b80000;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #900000;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    input {
+      box-sizing: border-box;
+    }
+
+    .box {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 15px 0;
+      overflow-wrap: anywhere;
+    }
+
+    #mensaje {
+      text-align: center;
+      color: #b80000;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
-    <h1>🎅 Panel Administrador</h1>
+
+    <h1>🎁 El Cofre Millonario</h1>
+
     <div id="loginBox">
       <h2>Iniciar Sesión Administrador</h2>
-      <input type="email" id="adminEmail" placeholder="Tu correo" style="width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ccc;">
-      <input type="password" id="adminPass" placeholder="Tu contraseña" style="width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ccc;">
-      <button onclick="loginAdmin()">Ingresar</button>
+
+      <input
+        type="email"
+        id="adminEmail"
+        placeholder="Tu correo electrónico"
+        autocomplete="username"
+        style="width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ccc;"
+      >
+
+      <input
+        type="password"
+        id="adminPass"
+        placeholder="Tu contraseña"
+        autocomplete="current-password"
+        style="width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ccc;"
+      >
+
+      <button id="loginButton" onclick="loginAdmin()">
+        Ingresar
+      </button>
+
+      <p id="mensaje"></p>
     </div>
+
     <div id="panelBox" style="display:none;">
+
       <button onclick="cerrarSesion()">Cerrar Sesión</button>
-      <h2>Solicitudes de Vendedoras</h2>
-      <div id="listaVendedoras"></div>
+
+      <h2>Panel de Administración</h2>
+
+      <div class="box">
+        <h3>Solicitudes de Vendedoras</h3>
+        <div id="listaVendedoras">Cargando...</div>
+      </div>
+
     </div>
+
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-    import { getFirestore, collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+
+    // CONFIGURACIÓN DE FIREBASE
 
     const firebaseConfig = {
       apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
-      authDomain: "el‑cofre‑millonario.firebaseapp.com",
-      projectId: "el‑cofre‑millonario",
-      storageBucket: "el‑cofre‑millonario.firebasestorage.app",
+      authDomain: "el-cofre-millonario.firebaseapp.com",
+      projectId: "el-cofre-millonario",
+      storageBucket: "el-cofre-millonario.firebasestorage.app",
       messagingSenderId: "523504604815",
       appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
     };
@@ -47,47 +150,255 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    window.loginAdmin = async ()=>{
-      const email = document.getElementById("adminEmail").value;
-      const pass = document.getElementById("adminPass").value;
-      try{
-        await signInWithEmailAndPassword(auth,email,pass);
-        document.getElementById("loginBox").style.display="none";
-        document.getElementById("panelBox").style.display="block";
-        cargarVendedoras();
-      }catch(e){
-        alert("Error al ingresar: "+e.message);
+
+    // UID DE LA ADMINISTRADORA
+
+    const ADMIN_UID = "Tg8WSB2eInZr8UxnIRE35T90e172";
+
+
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const mensaje = document.getElementById("mensaje");
+    const listaVendedoras = document.getElementById("listaVendedoras");
+    const loginButton = document.getElementById("loginButton");
+
+
+    function mostrarLogin() {
+      loginBox.style.display = "block";
+      panelBox.style.display = "none";
+    }
+
+
+    function mostrarPanel() {
+      loginBox.style.display = "none";
+      panelBox.style.display = "block";
+    }
+
+
+    // VERIFICAR ADMINISTRADORA
+
+    async function verificarAdministrador(user) {
+
+      if (!user || user.uid !== ADMIN_UID) {
+        await signOut(auth);
+        mostrarLogin();
+        mensaje.textContent =
+          "Acceso denegado. Esta cuenta no es administradora.";
+        return false;
+      }
+
+      mostrarPanel();
+      mensaje.textContent = "";
+
+      await cargarVendedoras();
+
+      return true;
+    }
+
+
+    // INICIAR SESIÓN
+
+    window.loginAdmin = async function() {
+
+      const email =
+        document.getElementById("adminEmail").value.trim();
+
+      const pass =
+        document.getElementById("adminPass").value;
+
+      if (!email || !pass) {
+        mensaje.textContent =
+          "Ingresá tu correo y contraseña.";
+        return;
+      }
+
+      loginButton.disabled = true;
+      mensaje.textContent = "Verificando acceso...";
+
+      try {
+
+        const credencial =
+          await signInWithEmailAndPassword(auth, email, pass);
+
+        await verificarAdministrador(credencial.user);
+
+      } catch (error) {
+
+        mensaje.textContent =
+          "Error al ingresar: " + error.message;
+
+      } finally {
+
+        loginButton.disabled = false;
+
+      }
+    };
+
+
+    // CERRAR SESIÓN
+
+    window.cerrarSesion = async function() {
+
+      try {
+
+        await signOut(auth);
+
+        mostrarLogin();
+
+        document.getElementById("adminPass").value = "";
+
+        mensaje.textContent = "Sesión cerrada correctamente.";
+
+      } catch (error) {
+
+        alert("Error al cerrar sesión: " + error.message);
+
+      }
+    };
+
+
+    // CARGAR VENDEDORES
+
+    async function cargarVendedoras() {
+
+      listaVendedoras.textContent =
+        "Cargando vendedoras...";
+
+      try {
+
+        const referencia =
+          collection(db, "vendedoras");
+
+        const resultado =
+          await getDocs(referencia);
+
+        listaVendedoras.replaceChildren();
+
+        if (resultado.empty) {
+
+          listaVendedoras.textContent =
+            "Todavía no hay vendedoras registradas.";
+
+          return;
+        }
+
+        resultado.forEach((documento) => {
+
+          const datos = documento.data();
+
+          const tarjeta = document.createElement("div");
+          tarjeta.className = "box";
+
+          const correo = document.createElement("p");
+
+          correo.textContent =
+            "Correo: " + (datos.email || "No registrado");
+
+          const estado = document.createElement("p");
+
+          estado.textContent =
+            "Habilitada: " +
+            (datos.habilitada ? "✅ SÍ" : "❌ NO");
+
+          tarjeta.appendChild(correo);
+          tarjeta.appendChild(estado);
+
+          if (datos.habilitada) {
+
+            const aprobada = document.createElement("p");
+
+            aprobada.textContent =
+              "Esta vendedora ya está aprobada.";
+
+            tarjeta.appendChild(aprobada);
+
+          } else {
+
+            const boton = document.createElement("button");
+
+            boton.textContent = "Aprobar vendedora";
+
+            boton.addEventListener("click", () => {
+              aprobarVendedora(documento.id, boton);
+            });
+
+            tarjeta.appendChild(boton);
+
+          }
+
+          listaVendedoras.appendChild(tarjeta);
+
+        });
+
+      } catch (error) {
+
+        listaVendedoras.textContent =
+          "Error al cargar vendedoras: " + error.message;
+
       }
     }
 
-    window.cerrarSesion = async ()=>{
-      await signOut(auth);
-      document.getElementById("loginBox").style.display="block";
-      document.getElementById("panelBox").style.display="none";
+
+    // APROBAR VENDEDORA
+
+    async function aprobarVendedora(id, boton) {
+
+      if (auth.currentUser?.uid !== ADMIN_UID) {
+
+        alert("No tenés permiso para realizar esta acción.");
+
+        return;
+      }
+
+      if (!confirm("¿Querés aprobar esta vendedora?")) {
+        return;
+      }
+
+      boton.disabled = true;
+
+      try {
+
+        await updateDoc(
+          doc(db, "vendedoras", id),
+          {
+            habilitada: true
+          }
+        );
+
+        alert("Vendedora aprobada correctamente ✅");
+
+        await cargarVendedoras();
+
+      } catch (error) {
+
+        alert(
+          "No se pudo aprobar la vendedora: " +
+          error.message
+        );
+
+        boton.disabled = false;
+
+      }
     }
 
-    async function cargarVendedoras(){
-      const ref = collection(db,"vendedoras");
-      const snap = await getDocs(ref);
-      let html = "";
-      snap.forEach((d)=>{
-        const data = d.data();
-        html += `
-        <div class="box">
-          <p>Correo: ${data.email}</p>
-          <p>Habilitada: ${data.habilitada ? "✅ SI" : "❌ NO"}</p>
-          <button onclick="aprobarVendedora('${d.id}')">Aprobar</button>
-        </div>
-        `;
-      })
-      document.getElementById("listaVendedoras").innerHTML = html;
-    }
 
-    window.aprobarVendedora = async (id)=>{
-      await updateDoc(doc(db,"vendedoras",id),{habilitada:true});
-      alert("Vendedora Aprobada ✅");
-      cargarVendedoras();
-    }
+    // COMPROBAR SESIÓN AL ABRIR
+
+    onAuthStateChanged(auth, async (user) => {
+
+      if (user) {
+
+        await verificarAdministrador(user);
+
+      } else {
+
+        mostrarLogin();
+
+      }
+
+    });
+
   </script>
+
 </body>
 </html>
