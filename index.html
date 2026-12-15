@@ -47,6 +47,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding-top: 60px;
     }
     .grilla {
       display: grid;
@@ -72,9 +73,12 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      font-size: 11px;
-      font-weight: bold;
-      color: black;
+      background-color: #ffcc00;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #000000;
       text-align: center;
     }
     .mensajeFinal {
@@ -114,7 +118,6 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    // ✅ LISTA DE PREMIOS EXACTAMENTE COMO ME PEDISTE
     const premios = [5000, 10000, 20000, 30000, 50000, 100000, 200000, 500000, 1000000];
     let valores = [];
     let abiertos = 0;
