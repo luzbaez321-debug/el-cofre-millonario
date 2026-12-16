@@ -89,6 +89,56 @@
       text-align: center;
       padding: 0 10px;
     }
+
+    /* MODAL */
+    .modalFondo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modalCaja {
+      background-color: white;
+      border-radius: 20px;
+      padding: 30px 20px;
+      width: 85%;
+      max-width: 420px;
+      text-align: center;
+    }
+    .modalCaja h2 {
+      color: #b8860b;
+      margin-bottom: 15px;
+    }
+    .modalCaja p {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    .botonModal {
+      padding: 14px 28px;
+      font-size: 18px;
+      font-weight: bold;
+      background-color: #ffcc00;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* CONFETI */
+    #confetiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
   </style>
 </head>
 <body>
@@ -100,6 +150,11 @@
   <div class="tableroJuego" id="tableroJuego">
     <div class="grilla" id="grillaCofres"></div>
     <div class="mensajeFinal" id="mensajeFinal"></div>
+  </div>
+
+  <canvas id="confetiCanvas"></canvas>
+  <div class="modalFondo" id="modalFondo">
+    <div class="modalCaja" id="modalCaja"></div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -125,6 +180,61 @@
 
     const sonidoVoltear = new Audio("sonido_voltear.mp3");
     sonidoVoltear.volume = 0.7;
+
+    // CONFETI
+    const canvas = document.getElementById("confetiCanvas");
+    const ctx = canvas.getContext("2d");
+    let particulas = [];
+
+    function ajustarCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    ajustarCanvas();
+    window.addEventListener('resize', ajustarCanvas);
+
+    function crearParticula(){
+      return {
+        x: Math.random() * canvas.width,
+        y: -10,
+        size: Math.random() * 8 + 4,
+        speedY: Math.random() * 3 + 2,
+        speedX: (Math.random() - 0.5) * 2,
+        color: ['#ffcc00','#ff0000','#00ff00','#0088ff','#ffffff'][Math.floor(Math.random()*5)]
+      }
+    }
+
+    function lanzarConfeti(){
+      particulas = [];
+      for(let i = 0; i < 120; i++){
+        particulas.push(crearParticula());
+      }
+      animarConfeti();
+    }
+
+    function animarConfeti(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(let i = 0; i < particulas.length; i++){
+        let p = particulas[i];
+        p.y += p.speedY;
+        p.x += p.speedX;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      particulas = particulas.filter(p => p.y < canvas.height);
+      if(particulas.length > 0){
+        requestAnimationFrame(animarConfeti);
+      }
+    }
+
+    // MODAL
+    function abrirModal(contenidoHtml){
+      document.getElementById("modalCaja").innerHTML = contenidoHtml;
+      document.getElementById("modalFondo").style.display = "flex";
+    }
+    function cerrarModal(){
+      document.getElementById("modalFondo").style.display = "none";
+    }
 
     function generarCodigoUnico(){
       const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -214,30 +324,44 @@
       }
 
       if(ganador !== null){
+        lanzarConfeti();
         if(ganador === 5000){
-          document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, ganaste OTRO TICKET!<br><br>
-          <button class="botonIniciar" onclick="iniciarJuego()">JUGAR NUEVAMENTE</button>`;
+          abrirModal(`
+            <h2>🎉 Felicidades!</h2>
+            <p>Ganaste otro ticket</p>
+          `);
+          setTimeout(() => {
+            cerrarModal();
+            document.getElementById("mensajeFinal").innerHTML = `
+              <p>¡Felicidades, ganaste otro ticket!</p><br>
+              <button class="botonIniciar" onclick="iniciarJuego()">JUGAR NUEVAMENTE</button>
+            `;
+          }, 3000);
         }else{
           const codigoGanador = generarCodigoUnico();
-          document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, te ganaste ${ganador.toLocaleString()} guaraníes!<br><br>
-          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
-          Envía este código a tu vendedora para reclamar tu premio`;
-
           db.collection("ganadores").add({
             codigo: codigoGanador,
             monto: ganador,
             fecha: new Date(),
             reclamado: false
-          })
-          .catch((error) => {
-            console.log("Error al guardar en Firebase:", error);
           });
+          abrirModal(`
+            <h2>🎉 Felicidades!</h2>
+            <p>Ganaste ${ganador.toLocaleString()} guaraníes</p>
+            <p><strong>Código único: ${codigoGanador}</strong></p>
+            <button class="botonModal" onclick="copiarMensaje('${ganador}', '${codigoGanador}')">Enviar a la vendedora</button>
+          `);
         }
       }else{
         document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
       }
+    }
+
+    function copiarMensaje(monto, codigo){
+      const mensaje = `Felicidades, gané ${monto} guaraníes, mi código es: ${codigo}`;
+      navigator.clipboard.writeText(mensaje).then(() => {
+        alert("Mensaje copiado, ya puedes enviar a la vendedora");
+      });
     }
   </script>
 </body>
