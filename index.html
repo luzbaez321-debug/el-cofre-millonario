@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>El Cofre Millonario</title>
-  <meta name="description" content="El Cofre Millonario - ¡Juega y gana grandes premios!">
+  <meta name="description" content="El Cofre Millonario - ¡Juega y gana premios!">
   <meta property="og:title" content="El Cofre Millonario">
   <meta property="og:description" content="¡Juega El Cofre Millonario y gana grandes premios!">
   <meta property="og:type" content="website">
@@ -29,19 +29,24 @@
       background-size: cover;
       background-position: center;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       flex-direction: column;
-      padding-bottom: 120px;
+      padding-bottom: 40px; /* ✅ Botón más abajo */
     }
     .botonIniciar {
-      padding: 16px 30px;
-      font-size: 22px;
+      padding: 18px 40px;
+      font-size: 24px;
       font-weight: bold;
       background-color: #ffcc00;
       border: none;
       border-radius: 12px;
       cursor: pointer;
+      color: #000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .botonIniciar:active {
+      transform: scale(0.98);
     }
     .tableroJuego {
       width: 100%;
