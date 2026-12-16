@@ -16,28 +16,45 @@
       overflow: hidden;
       font-family: Arial, sans-serif;
     }
+
+    /* PANTALLA DE INICIO AJUSTADA */
     .pantallaInicio {
+      position: relative;
       width: 100%;
       height: 100%;
-      background-image: url('papanoel.jpg');
-      background-size: cover;
-      background-position: center;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      flex-direction: column;
-      gap: 30px;
+    }
+    .imagenPapanoel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 1;
     }
     .botonIniciar {
-      padding: 16px 30px;
-      font-size: 22px;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 30px;
+      padding: 22px 45px;
+      font-size: 28px;
       font-weight: bold;
       background-color: #ffcc00;
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
     }
+
+    /* TABLERO DEL JUEGO (SIN CAMBIOS) */
     .tableroJuego {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       background-image: url('fondo_tablero.png');
@@ -47,14 +64,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-top: 60px;
+      padding-top: 80px;
+      padding-bottom: 30px;
+      z-index: 3;
     }
     .grilla {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      width: 85%;
-      max-width: 500px;
+      gap: 16px;
+      width: 88%;
+      max-width: 520px;
     }
     .cofre {
       aspect-ratio: 1 / 1;
@@ -94,6 +113,7 @@
 <body>
 
   <div class="pantallaInicio" id="pantallaInicio">
+    <img class="imagenPapanoel" src="papanoel.jpg" alt="Papá Noel">
     <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
   </div>
 
@@ -128,7 +148,7 @@
 
     function generarCodigoUnico(){
       const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let codigo = "ECM‑";
+      let codigo = "ECM-";
       for(let i = 0; i < 8; i++){
         codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
       }
@@ -216,14 +236,14 @@
       if(ganador !== null){
         if(ganador === 5000){
           document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, ganaste OTRO TICKET!<br><br>
+          `<p>¡Felicidades, ganaste OTRO TICKET!</p><br>
           <button class="botonIniciar" onclick="iniciarJuego()">JUGAR NUEVAMENTE</button>`;
         }else{
           const codigoGanador = generarCodigoUnico();
           document.getElementById("mensajeFinal").innerHTML = 
-          `¡Felicidades, te ganaste ${ganador.toLocaleString()} guaraníes!<br><br>
-          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
-          Envía este código a tu vendedora para reclamar tu premio`;
+          `<p>¡Felicidades, te ganaste ${ganador.toLocaleString()} guaraníes!</p><br>
+          <p>CÓDIGO ÚNICO: <b>${codigoGanador}</b></p><br>
+          <p>Envía este código a tu vendedora para reclamar tu premio</p>`;
 
           db.collection("ganadores").add({
             codigo: codigoGanador,
