@@ -21,20 +21,20 @@
       height: 100%;
       background-image: url('papanoel.jpg');
       background-size: cover;
-      background-repeat: no-repeat;
-      background-position: center top;
+      background-position: center;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding-bottom: 30px;
+      flex-direction: column;
+      gap: 30px;
     }
     .botonIniciar {
-      padding: 22px 45px;
-      font-size: 28px;
+      padding: 16px 30px;
+      font-size: 22px;
       font-weight: bold;
       background-color: #ffcc00;
       border: none;
-      border-radius: 14px;
+      border-radius: 12px;
       cursor: pointer;
     }
     .tableroJuego {
@@ -47,15 +47,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-top: 80px;
-      padding-bottom: 30px;
+      padding-top: 60px;
     }
     .grilla {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      width: 88%;
-      max-width: 520px;
+      gap: 12px;
+      width: 85%;
+      max-width: 500px;
     }
     .cofre {
       aspect-ratio: 1 / 1;
