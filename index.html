@@ -127,7 +127,8 @@
       padding: 14px 28px;
       font-size: 16px;
       font-weight: bold;
-      background-color: #ffcc00;
+      background-color: #25d366;
+      color: white;
       border: none;
       border-radius: 12px;
       cursor: pointer;
@@ -177,6 +178,9 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    // ✅ TU ENLACE DEL JUEGO — cámbialo por el tuyo si es diferente
+    const URL_SITIO = "https://navidad-millonaria-py.netlify.app";
+
     const premios = [5000, 10000, 20000, 30000, 50000, 100000, 200000, 500000, 1000000];
     let valores = [];
     let abiertos = 0;
@@ -185,7 +189,7 @@
     const sonidoVoltear = new Audio("sonido_voltear.mp3");
     sonidoVoltear.volume = 0.7;
 
-    // 🎵 MÚSICA DE FONDO - Tu nueva música navideña
+    // 🎵 MÚSICA DE FONDO
     const musicaFondo = new Audio("musica_cristmas.mp3");
     musicaFondo.loop = true;
     musicaFondo.volume = 0.4;
@@ -260,6 +264,13 @@
         codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
       }
       return codigo;
+    }
+
+    // 💬 FUNCIÓN PARA ABRIR WHATSAPP con el mensaje completo
+    function enviarPorWhatsApp(monto, codigo){
+      const mensaje = `🎁 ¡Gané El Cofre Millonario!\nGané Gs ${monto.toLocaleString()}\nMi código de premio: ${codigo}\nPara reclamarlo: ${URL_SITIO}/panel.html?premio=${codigo}`;
+      const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, "_blank");
     }
 
     function iniciarJuego(){
@@ -372,10 +383,9 @@
           abrirModal(`
             <h2>🎉 Felicidades!</h2>
             <p>Te ganaste ${ganador.toLocaleString()} guaraníes</p>
-            <p><strong>Código: ${codigoGanador}</strong></p>
-            <p style="font-size:14px; color:#666;">¡Envíalo a tu vendedora!</p>
+            <p><strong>Código único: ${codigoGanador}</strong></p>
             <br>
-            <button class="botonModal" onclick="cerrarModal();">ACEPTAR</button>
+            <button class="botonModal" onclick="enviarPorWhatsApp(${ganador}, '${codigoGanador}')">📱 Enviar a tu vendedora</button>
           `);
 
           setTimeout(() => {
@@ -385,13 +395,6 @@
       }else{
         document.getElementById("mensajeFinal").innerHTML = "<p style='font-size:22px; color:#ffcc00; font-weight:bold;'>SIN PREMIO<br>¡Suerte para la próxima! 🙏</p>";
       }
-    }
-
-    function copiarMensaje(monto, codigo){
-      const mensaje = `Felicidades, gané ${monto.toLocaleString()} guaraníes, mi código es: ${codigo}`;
-      navigator.clipboard.writeText(mensaje).then(() => {
-        alert("Mensaje copiado, ya puedes enviar a la vendedora");
-      });
     }
   </script>
 </body>
