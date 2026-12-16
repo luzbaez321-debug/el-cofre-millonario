@@ -90,7 +90,7 @@
       padding: 0 10px;
     }
 
-    /* MODAL */
+    /* MODAL CON ANIMACIÓN */
     .modalFondo {
       position: fixed;
       top: 0;
@@ -110,6 +110,16 @@
       width: 85%;
       max-width: 420px;
       text-align: center;
+      transition: transform 1s ease;
+    }
+    .modalCaja.bajar {
+      transform: translateY(180px);
+    }
+    .ocultarTexto {
+      transition: opacity 1s ease;
+    }
+    .ocultarTexto.oculto {
+      opacity: 0;
     }
     .modalCaja h2 {
       color: #b8860b;
@@ -229,7 +239,9 @@
 
     // MODAL
     function abrirModal(contenidoHtml){
-      document.getElementById("modalCaja").innerHTML = contenidoHtml;
+      const caja = document.getElementById("modalCaja");
+      caja.classList.remove("bajar");
+      caja.innerHTML = contenidoHtml;
       document.getElementById("modalFondo").style.display = "flex";
     }
     function cerrarModal(){
@@ -346,11 +358,18 @@
             reclamado: false
           });
           abrirModal(`
-            <h2>🎉 Felicidades!</h2>
-            <p>Ganaste ${ganador.toLocaleString()} guaraníes</p>
+            <div class="ocultarTexto">
+              <h2>🎉 Felicidades!</h2>
+              <p>Ganaste ${ganador.toLocaleString()} guaraníes</p>
+            </div>
             <p><strong>Código único: ${codigoGanador}</strong></p>
             <button class="botonModal" onclick="copiarMensaje('${ganador}', '${codigoGanador}')">Enviar a la vendedora</button>
           `);
+
+          setTimeout(() => {
+            document.querySelector(".modalCaja").classList.add("bajar");
+            document.querySelector(".ocultarTexto").classList.add("oculto");
+          }, 4000);
         }
       }else{
         document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
