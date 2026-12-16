@@ -115,12 +115,6 @@
     .modalCaja.bajar {
       transform: translateY(180px);
     }
-    .ocultarTexto {
-      transition: opacity 1s ease;
-    }
-    .ocultarTexto.oculto {
-      opacity: 0;
-    }
     .modalCaja h2 {
       color: #b8860b;
       margin-bottom: 15px;
@@ -131,7 +125,7 @@
     }
     .botonModal {
       padding: 14px 28px;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: bold;
       background-color: #ffcc00;
       border: none;
@@ -358,17 +352,14 @@
             reclamado: false
           });
           abrirModal(`
-            <div class="ocultarTexto">
-              <h2>🎉 Felicidades!</h2>
-              <p>Ganaste ${ganador.toLocaleString()} guaraníes</p>
-            </div>
+            <h2>🎉 Felicidades!</h2>
+            <p>Ganaste ${ganador.toLocaleString()} guaraníes</p>
             <p><strong>Código único: ${codigoGanador}</strong></p>
-            <button class="botonModal" onclick="copiarMensaje('${ganador}', '${codigoGanador}')">Enviar a la vendedora</button>
+            <button class="botonModal" onclick="copiarMensaje('${ganador}', '${codigoGanador}')">Enviar a tu vendedora para reclamar tu premio</button>
           `);
 
           setTimeout(() => {
             document.querySelector(".modalCaja").classList.add("bajar");
-            document.querySelector(".ocultarTexto").classList.add("oculto");
           }, 4000);
         }
       }else{
