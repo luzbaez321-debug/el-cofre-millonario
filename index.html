@@ -10,45 +10,33 @@
       padding: 0;
       box-sizing: border-box;
     }
-
     body {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
       font-family: Arial, sans-serif;
     }
-
-    /* ====== PANTALLA DE INICIO ====== */
     .pantallaInicio {
       width: 100%;
       height: 100%;
       background-image: url('papanoel.jpg');
       background-size: cover;
-      background-repeat: no-repeat;
-      background-position: center top;
+      background-position: center;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding-bottom: 30px;
-      position: relative;
-      z-index: 1;
+      flex-direction: column;
+      gap: 30px;
     }
-
     .botonIniciar {
-      padding: 22px 45px;
-      font-size: 28px;
+      padding: 16px 30px;
+      font-size: 22px;
       font-weight: bold;
       background-color: #ffcc00;
       border: none;
-      border-radius: 14px;
+      border-radius: 12px;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-      position: relative;
-      z-index: 2;
-      pointer-events: auto;
     }
-
-    /* ====== TABLERO DEL JUEGO ====== */
     .tableroJuego {
       width: 100%;
       height: 100%;
@@ -59,22 +47,15 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-top: 80px;
-      padding-bottom: 30px;
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 3;
+      padding-top: 60px;
     }
-
     .grilla {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      width: 88%;
-      max-width: 520px;
+      gap: 12px;
+      width: 85%;
+      max-width: 500px;
     }
-
     .cofre {
       aspect-ratio: 1 / 1;
       background-image: url('cofre_cerrado.png');
@@ -84,11 +65,9 @@
       cursor: pointer;
       position: relative;
     }
-
     .cofre.abierto {
       background-image: url('cofre_abierto.png');
     }
-
     .montoPremio {
       position: absolute;
       top: 50%;
@@ -102,7 +81,6 @@
       color: #000000;
       text-align: center;
     }
-
     .mensajeFinal {
       margin-top: 25px;
       font-size: 20px;
@@ -115,12 +93,10 @@
 </head>
 <body>
 
-  <!-- ====== PANTALLA DE INICIO ====== -->
   <div class="pantallaInicio" id="pantallaInicio">
     <button class="botonIniciar" onclick="iniciarJuego()">INICIAR JUEGO</button>
   </div>
 
-  <!-- ====== TABLERO DEL JUEGO ====== -->
   <div class="tableroJuego" id="tableroJuego">
     <div class="grilla" id="grillaCofres"></div>
     <div class="mensajeFinal" id="mensajeFinal"></div>
@@ -152,7 +128,7 @@
 
     function generarCodigoUnico(){
       const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let codigo = "ECM-";
+      let codigo = "ECM‑";
       for(let i = 0; i < 8; i++){
         codigo += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
       }
@@ -240,14 +216,14 @@
       if(ganador !== null){
         if(ganador === 5000){
           document.getElementById("mensajeFinal").innerHTML = 
-          `<p>¡Felicidades, ganaste OTRO TICKET!</p><br>
+          `¡Felicidades, ganaste OTRO TICKET!<br><br>
           <button class="botonIniciar" onclick="iniciarJuego()">JUGAR NUEVAMENTE</button>`;
         }else{
           const codigoGanador = generarCodigoUnico();
           document.getElementById("mensajeFinal").innerHTML = 
-          `<p>¡Felicidades, te ganaste ${ganador.toLocaleString()} guaraníes!</p><br>
-          <p>CÓDIGO ÚNICO: <b>${codigoGanador}</b></p><br>
-          <p>Envía este código a tu vendedora para reclamar tu premio</p>`;
+          `¡Felicidades, te ganaste ${ganador.toLocaleString()} guaraníes!<br><br>
+          CÓDIGO ÚNICO: <b>${codigoGanador}</b><br><br>
+          Envía este código a tu vendedora para reclamar tu premio`;
 
           db.collection("ganadores").add({
             codigo: codigoGanador,
