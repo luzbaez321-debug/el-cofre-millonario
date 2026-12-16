@@ -185,12 +185,12 @@
     const sonidoVoltear = new Audio("sonido_voltear.mp3");
     sonidoVoltear.volume = 0.7;
 
-    // 🎵 MÚSICA DE FONDO
-    const musicaFondo = new Audio("sonido_juego.mp3");
+    // 🎵 MÚSICA DE FONDO - Tu nueva música navideña
+    const musicaFondo = new Audio("musica_cristmas.mp3");
     musicaFondo.loop = true;
     musicaFondo.volume = 0.4;
 
-    // 🎉 SONIDO DE CONFETI (CAMBIA EL NOMBRE POR EL EXACTO DE TU ARCHIVO)
+    // 🎉 SONIDO DE CONFETI
     const sonidoConfeti = new Audio("sonido_confeti.mp3");
     sonidoConfeti.volume = 0.8;
 
@@ -265,6 +265,7 @@
     function iniciarJuego(){
       document.getElementById("pantallaInicio").style.display = "none";
       document.getElementById("tableroJuego").style.display = "flex";
+      musicaFondo.currentTime = 0;
       musicaFondo.play();
       crearTablero();
     }
@@ -283,13 +284,16 @@
         for(let i = 0; i < 3; i++){
           valores.push(premioGanador);
         }
-      }
-
-      while(valores.length < total){
-        const seleccionado = premios[Math.floor(Math.random() * premios.length)];
-        const cantidadActual = valores.filter(v => v === seleccionado).length;
-        if(cantidadActual < 2){
-          valores.push(seleccionado);
+        while(valores.length < total){
+          const otroPremio = premios[Math.floor(Math.random() * premios.length)];
+          const contador = valores.filter(v => v === otroPremio).length;
+          if(contador < 2){
+            valores.push(otroPremio);
+          }
+        }
+      }else{
+        while(valores.length < total){
+          valores.push(premios[Math.floor(Math.random() * premios.length)]);
         }
       }
 
@@ -311,7 +315,7 @@
             if(valores[i] === 5000){
               texto.innerText = "OTRO TICKET";
             }else{
-              texto.innerText = valores[i].toLocaleString() + " Gs";
+              texto.innerText = valores[i].toLocaleString() + "\nGs";
             }
             cuadro.appendChild(texto);
             abiertos++;
@@ -347,12 +351,14 @@
           abrirModal(`
             <h2>🎉 Felicidades!</h2>
             <p>Ganaste otro ticket</p>
+            <br>
+            <button class="botonModal" onclick="cerrarModal(); iniciarJuego();">JUGAR OTRA VEZ</button>
           `);
           setTimeout(() => {
             cerrarModal();
             document.getElementById("mensajeFinal").innerHTML = `
               <p>¡Felicidades, ganaste otro ticket!</p><br>
-              <button class="botonIniciar" onclick="iniciarJuego()">JUGAR NUEVAMENTE</button>
+              <button class="botonIniciar" onclick="iniciarJuego()">JUGAR OTRA VEZ</button>
             `;
           }, 3000);
         }else{
@@ -365,9 +371,11 @@
           });
           abrirModal(`
             <h2>🎉 Felicidades!</h2>
-            <p>Ganaste ${ganador.toLocaleString()} guaraníes</p>
-            <p><strong>Código único: ${codigoGanador}</strong></p>
-            <button class="botonModal" onclick="copiarMensaje('${ganador}', '${codigoGanador}')">Enviar a tu vendedora para reclamar tu premio</button>
+            <p>Te ganaste ${ganador.toLocaleString()} guaraníes</p>
+            <p><strong>Código: ${codigoGanador}</strong></p>
+            <p style="font-size:14px; color:#666;">¡Envíalo a tu vendedora!</p>
+            <br>
+            <button class="botonModal" onclick="cerrarModal();">ACEPTAR</button>
           `);
 
           setTimeout(() => {
@@ -375,12 +383,12 @@
           }, 4000);
         }
       }else{
-        document.getElementById("mensajeFinal").innerText = "Sin premio, suerte para la próxima";
+        document.getElementById("mensajeFinal").innerHTML = "<p style='font-size:22px; color:#ffcc00; font-weight:bold;'>SIN PREMIO<br>¡Suerte para la próxima! 🙏</p>";
       }
     }
 
     function copiarMensaje(monto, codigo){
-      const mensaje = `Felicidades, gané ${monto} guaraníes, mi código es: ${codigo}`;
+      const mensaje = `Felicidades, gané ${monto.toLocaleString()} guaraníes, mi código es: ${codigo}`;
       navigator.clipboard.writeText(mensaje).then(() => {
         alert("Mensaje copiado, ya puedes enviar a la vendedora");
       });
