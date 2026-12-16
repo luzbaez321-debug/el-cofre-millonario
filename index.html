@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>El Cofre Millonario</title>
+  <meta name="description" content="El Cofre Millonario - ¡Juega y gana grandes premios!">
+  <meta property="og:title" content="El Cofre Millonario">
+  <meta property="og:description" content="¡Juega El Cofre Millonario y gana grandes premios!">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://luzbaez321-debug.github.io/el-cofre-millonario/">
+  <meta property="og:image" content="papanoel.jpg">
   <style>
     * {
       margin: 0;
@@ -23,8 +29,8 @@
       background-size: cover;
       background-position: center;
       display: flex;
-      align-items: center;
-      justify-content: flex-end;
+      align-items: flex-end;
+      justify-content: center;
       flex-direction: column;
       padding-bottom: 120px;
     }
@@ -178,8 +184,8 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    // ✅ TU ENLACE DEL JUEGO — cámbialo por el tuyo si es diferente
-    const URL_SITIO = "https://navidad-millonaria-py.netlify.app";
+    // ✅ TU ENLACE DEL JUEGO
+    const URL_SITIO = "https://luzbaez321-debug.github.io/el-cofre-millonario/";
 
     const premios = [5000, 10000, 20000, 30000, 50000, 100000, 200000, 500000, 1000000];
     let valores = [];
@@ -268,7 +274,7 @@
 
     // 💬 FUNCIÓN PARA ABRIR WHATSAPP con el mensaje completo
     function enviarPorWhatsApp(monto, codigo){
-      const mensaje = `🎁 ¡Gané El Cofre Millonario!\nGané Gs ${monto.toLocaleString()}\nMi código de premio: ${codigo}\nPara reclamarlo: ${URL_SITIO}/panel.html?premio=${codigo}`;
+      const mensaje = `🎁 ¡Gané El Cofre Millonario!\nGané Gs ${monto.toLocaleString()}\nMi código de premio: ${codigo}\nPara reclamarlo: ${URL_SITIO}panel.html?premio=${codigo}`;
       const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
       window.open(url, "_blank");
     }
