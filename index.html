@@ -185,6 +185,15 @@
     const sonidoVoltear = new Audio("sonido_voltear.mp3");
     sonidoVoltear.volume = 0.7;
 
+    // 🎵 MÚSICA DE FONDO
+    const musicaFondo = new Audio("sonido_juego.mp3");
+    musicaFondo.loop = true;
+    musicaFondo.volume = 0.4;
+
+    // 🎉 SONIDO DE CONFETI (CAMBIA EL NOMBRE POR EL EXACTO DE TU ARCHIVO)
+    const sonidoConfeti = new Audio("sonido_confeti.mp3");
+    sonidoConfeti.volume = 0.8;
+
     // CONFETI
     const canvas = document.getElementById("confetiCanvas");
     const ctx = canvas.getContext("2d");
@@ -213,6 +222,8 @@
       for(let i = 0; i < 120; i++){
         particulas.push(crearParticula());
       }
+      sonidoConfeti.currentTime = 0;
+      sonidoConfeti.play();
       animarConfeti();
     }
 
@@ -254,6 +265,7 @@
     function iniciarJuego(){
       document.getElementById("pantallaInicio").style.display = "none";
       document.getElementById("tableroJuego").style.display = "flex";
+      musicaFondo.play();
       crearTablero();
     }
 
