@@ -4,12 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>El Cofre Millonario</title>
-
-  <meta property="og:title" content="El Cofre Millonario">
-  <meta property="og:description" content="¡Juga tu ticket y ganá grandes premios!">
-  <meta property="og:url" content="https://TU_ENLACE_DE_TU_PAGINA">
-  <meta property="og:type" content="website">
-
   <style>
     * {
       margin: 0;
@@ -29,69 +23,70 @@
       background-size: cover;
       background-position: center;
       display: flex;
-      align-items: flex‑end;
+      align-items: center;
       justify-content: center;
-      padding‑bottom: 90px;
+      flex-direction: column;
+      gap: 80px;
     }
     .botonIniciar {
       padding: 16px 30px;
-      font‑size: 22px;
-      font‑weight: bold;
-      background‑color: #ffcc00;
+      font-size: 22px;
+      font-weight: bold;
+      background-color: #ffcc00;
       border: none;
-      border‑radius: 12px;
+      border-radius: 12px;
       cursor: pointer;
     }
     .tableroJuego {
       width: 100%;
       height: 100%;
-      background‑image: url('fondo_tablero.png');
-      background‑size: cover;
-      background‑position: center;
+      background-image: url('fondo_tablero.png');
+      background-size: cover;
+      background-position: center;
       display: none;
-      flex‑direction: column;
-      align‑items: center;
-      justify‑content: center;
-      padding‑top: 60px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 60px;
     }
     .grilla {
       display: grid;
-      grid‑template‑columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       width: 85%;
-      max‑width: 500px;
+      max-width: 500px;
     }
     .cofre {
-      aspect‑ratio: 1 / 1;
-      background‑image: url('cofre_cerrado.png');
-      background‑size: contain;
-      background‑repeat: no‑repeat;
-      background‑position: center;
+      aspect-ratio: 1 / 1;
+      background-image: url('cofre_cerrado.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
       cursor: pointer;
       position: relative;
     }
     .cofre.abierto {
-      background‑image: url('cofre_abierto.png');
+      background-image: url('cofre_abierto.png');
     }
     .montoPremio {
       position: absolute;
       top: 50%;
       left: 50%;
-      transform: translate(‑50%, ‑50%);
-      background‑color: #ffcc00;
+      transform: translate(-50%, -50%);
+      background-color: #ffcc00;
       padding: 6px 8px;
-      border‑radius: 6px;
-      font‑size: 14px;
-      font‑weight: 900;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 900;
       color: #000000;
-      text‑align: center;
+      text-align: center;
     }
     .mensajeFinal {
-      margin‑top: 25px;
-      font‑size: 20px;
-      font‑weight: bold;
+      margin-top: 25px;
+      font-size: 20px;
+      font-weight: bold;
       color: white;
-      text‑align: center;
+      text-align: center;
       padding: 0 10px;
     }
   </style>
@@ -107,15 +102,15 @@
     <div class="mensajeFinal" id="mensajeFinal"></div>
   </div>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑app‑compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase‑firestore‑compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
-      authDomain: "el‑cofre‑millonario.firebaseapp.com",
-      projectId: "el‑cofre‑millonario",
-      storageBucket: "el‑cofre‑millonario.firebasestorage.app",
+      authDomain: "el-cofre-millonario.firebaseapp.com",
+      projectId: "el-cofre-millonario",
+      storageBucket: "el-cofre-millonario.firebasestorage.app",
       messagingSenderId: "523504604815",
       appId: "1:523504604815:web:04ea7d68a67f5d2fc1c2fa"
     };
