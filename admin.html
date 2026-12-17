@@ -350,3 +350,69 @@
         id.textContent = "ID del documento: " + documento.id;
 
         const uid = document.createElement("p");
+        uid.textContent = "UID guardado: " + (datos.uid || "No tiene campo UID");
+
+        const estado = document.createElement("p");
+        estado.className = datos.habilitada === true ? "estado aprobada" : "estado";
+        estado.textContent = datos.habilitada === true ? "Estado: HABILITADA" : "Estado: PENDIENTE";
+
+        const fecha = document.createElement("p");
+        fecha.className = "pequeno";
+        fecha.textContent = "Fecha de registro: " + (datos.fechaRegistro || "No registrada");
+
+        tarjeta.append(titulo, id, uid, estado, fecha);
+
+        if (datos.habilitada !== true) {
+          const boton = document.createElement("button");
+          boton.textContent = "Aprobar vendedora";
+          boton.addEventListener("click", async () => {
+            await aprobarVendedora(documento.id, boton);
+          });
+          tarjeta.appendChild(boton);
+        }
+
+        listaVendedoras.appendChild(tarjeta);
+      });
+
+      try {
+        const documentoPrueba = await getDoc(doc(db, "vendedoras", SELLER_TEST_UID));
+        if (documentoPrueba.exists()) {
+          const datos = documentoPrueba.data();
+          pruebaDirecta.textContent = "Documento encontrado. Correo: " + (datos.email || "Sin correo") + ". Habilitada: " + (datos.habilitada === true ? "Sí" : "No");
+        } else {
+          pruebaDirecta.textContent = "No existe un documento con el UID de prueba.";
+        }
+      } catch (error) {
+        pruebaDirecta.textContent = "Error de consulta directa: " + error.code + " - " + error.message;
+      }
+
+    } catch (error) {
+      conexion.textContent = "No se pudo confirmar la conexión con Firestore.";
+      cantidad.textContent = "Consulta fallida.";
+      pruebaDirecta.textContent = "No se pudo completar la consulta.";
+      listaVendedoras.textContent = "No fue posible cargar las solicitudes.";
+      mensajeError.textContent = "Error de Firebase: " + error.code + " - " + error.message;
+    }
+  }
+
+  async function aprobarVendedora(id, boton) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== ADMIN_UID) {
+      alert("No tenés permiso para realizar esta acción.");
+      return;
+    }
+    boton.disabled = true;
+    boton.textContent = "Aprobando...";
+    try {
+      await updateDoc(doc(db, "vendedoras", id), { habilitada: true });
+      alert("Vendedora habilitada correctamente.");
+      await cargarVendedoras();
+    } catch (error) {
+      boton.disabled = false;
+      boton.textContent = "Aprobar vendedora";
+      mensajeError.textContent = "Error al aprobar: " + error.code + " - " + error.message;
+    }
+  }
+</script>
+</body>
+</html>
