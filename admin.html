@@ -1,511 +1,422 @@
-<!DOCTYPE html>  <html lang="es">  
-<head>  
-<meta charset="UTF-8">  
-<meta name="viewport" content="width=device-width, initial-scale=1">  
-<title>Administración - El Cofre Millonario</title>  
-<style>  
-*{box-sizing:border-box}  
-body{font-family:Arial,sans-serif;background:#f8f0e3;margin:0;padding:14px;color:#333}  
-.container{max-width:850px;margin:auto;background:white;padding:18px;border-radius:14px;box-shadow:0 3px 12px #0002}  
-h1,h2{color:#79551d;text-align:center}  
-input,button,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;font-size:16px}  
-input,select{border:1px solid #ccc}  
-button{border:0;background:#98702e;color:white;font-weight:bold;cursor:pointer}  
-button:disabled{opacity:.5}  
-.green{background:#20a45a}.red{background:#a83232}.gray{background:#777}  
-.card{border:1px solid #ddd;border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}  
-.info{background:#f4f0e8;padding:12px;border-radius:8px;margin:10px 0}  
-.small{font-size:13px;color:#666}  
-.error{color:#b00020;white-space:pre-wrap}  
-.success{color:green}  
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}  
-.tabs button{font-size:14px;padding:10px}  
-.section{display:none}  
-.section.active{display:block}  
-.stat{font-size:20px;font-weight:bold;color:#79551d}  
-hr{border:0;border-top:1px solid #ddd;margin:18px 0}  
-#panel{display:none}  
-</style>  
-</head>  
-<body>  
-<div class="container">  
-<h1>🎁 EL COFRE MILLONARIO</h1>  
-<h2>Panel de Administración</h2>  <div id="login">  
-<h3>Ingresar como administradora</h3>  
-<input id="email" type="email" placeholder="Correo electrónico">  
-<input id="password" type="password" placeholder="Contraseña">  
-<button id="btnLogin">INGRESAR</button>  
-<p id="loginMsg" class="error"></p>  
-</div>  <div id="panel">  
-<p id="bienvenida" class="small"></p>  
-<div class="info">  
-  <div>Tickets disponibles: <span id="stock" class="stat">0</span></div>  
-  <div>Tickets vendidos: <span id="vendidos" class="stat">0</span></div>  
-  <div>Recaudación registrada: <span id="recaudacion" class="stat">Gs. 0</span></div>  
-</div>  <div class="tabs">  
-<button data-tab="lotes">Lotes</button>  
-<button data-tab="ventas">Vender tickets</button>  
-<button data-tab="vendedoras">Vendedoras</button>  
-<button data-tab="premios">Premios</button>  
-<button data-tab="ganadores">Ganadores</button>  
-<button data-tab="historial">Historial</button>  
-</div>  <div id="lotes" class="section active">  
-<h2>📦 Crear lote de tickets</h2>  
-<p>Precio por ticket: Gs. 5.000</p>  
-<input id="cantidadLote" type="number" min="1" step="1" placeholder="Cantidad de tickets del lote">  
-<button id="crearLote" class="green">CREAR LOTE</button>  
-<p id="loteMsg"></p>  
-<div id="listaLotes"></div>  
-</div>  <div id="ventas" class="section">  
-<h2>🎟️ Vender tickets</h2>  
-<label>Cantidad de tickets</label>  
-<input id="cantidadVenta" type="number" min="1" value="1">  
-<div class="info">Total a cobrar: <strong id="totalVenta">Gs. 5.000</strong></div>  
-<button id="vender" class="green">COBRAR Y GENERAR CÓDIGO</button>  
-<div id="resultadoVenta" class="card" style="display:none">  
-<p>Código generado: <strong id="codigoVenta"></strong></p>  
-<p id="cantidadCodigo"></p>  
-<input id="linkVenta" readonly>  
-<button id="copiarLink">COPIAR ENLACE</button>  
-<button id="whatsapp" class="green">ENVIAR POR WHATSAPP</button>  
-</div>  
-<p id="ventaMsg" class="error"></p>  
-</div>  <div id="vendedoras" class="section">  
-<h2>👩‍💼 Solicitudes de vendedoras</h2>  
-<button id="actualizarVendedoras">ACTUALIZAR LISTA</button>  
-<div id="listaVendedoras">Cargando...</div>  
-</div>  <div id="premios" class="section">  
-<h2>🏆 Configuración de premios</h2>  
-<p class="small">Activá o desactivá cada premio y definí cuántos están disponibles. Por ahora es configuración de prueba.</p>  
-<div id="listaPremios"></div>  
-<button id="guardarPremios" class="green">GUARDAR PREMIOS</button>  
-<p id="premiosMsg"></p>  
-</div>  <div id="ganadores" class="section">  
-<h2>🎉 Ganadores</h2>  
-<button id="actualizarGanadores">ACTUALIZAR GANADORES</button>  
-<div id="listaGanadores">Cargando...</div>  
-</div>  <div id="historial" class="section">  
-<h2>📋 Historial de ventas</h2>  
-<button id="actualizarHistorial">ACTUALIZAR HISTORIAL</button>  
-<div id="listaHistorial">Cargando...</div>  
-</div>  <hr>  
-<button id="recargar" class="gray">ACTUALIZAR PANEL</button>  
-<button id="salir" class="red">CERRAR SESIÓN</button>  
-<p id="errorGeneral" class="error"></p>  
-<p class="small">El Cofre Millonario · Panel administrativo</p>  
-</div>  
-</div>  <script type="module">  
-import {initializeApp}  
-from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";  
-  
-import {  
- getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged  
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";  
-  
-import {  
- initializeFirestore, collection, doc, getDoc, getDocs,  
- setDoc, updateDoc, runTransaction, query, orderBy, limit  
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";  
-  
-const firebaseConfig={  
- apiKey:"AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",  
- authDomain:"el-cofre-millonario.firebaseapp.com",  
- projectId:"el-cofre-millonario",  
- storageBucket:"el-cofre-millonario.firebasestorage.app",  
- messagingSenderId:"523504604815",  
- appId:"1:523504604815:web:c1e0e20d7967ae3bc1c2fa"  
-};  
-  
-const ADMIN_UID="Tg8WSB2eInZr8UxnIRE35T90e172";  
-const URL_JUEGO="https://luzbaez321-debug.github.io/el-cofre-millonario/";  
-const PRECIO=5000;  
-const COMISION=1500;  
-const PARTE_ADMIN=3500;  
-  
-const app=initializeApp(firebaseConfig);  
-const auth=getAuth(app);  
-const db=initializeFirestore(app,{experimentalForceLongPolling:true},"elcofrem");  
-  
-const $=id=>document.getElementById(id);  
-const premiosOficiales=[  
- "Ticket gratis","Gs. 10.000","Gs. 20.000","Gs. 30.000",  
- "Gs. 50.000","Gs. 100.000","Gs. 150.000","Gs. 200.000",  
- "Gs. 500.000","Gs. 1.000.000"  
-];  
-  
-let ultimoMensaje="";  
-let stockActual=0;  
-let ventasActuales=[];  
-  
-function dinero(n){  
- return "Gs. "+Number(n||0).toLocaleString("es-PY");  
-}  
-function codigoAleatorio(prefijo="ECM"){  
- const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";  
- let r="";  
- const bytes=new Uint8Array(10);  
- crypto.getRandomValues(bytes);  
- for(let i=0;i<8;i++)r+=chars[bytes[i]%chars.length];  
- return prefijo+"-"+r;  
-}  
-function mostrarError(e){  
- $("errorGeneral").textContent=(e.code||"Error")+": "+e.message;  
-}  
-function limpiarError(){  
- $("errorGeneral").textContent="";  
-}  
-function activarTab(nombre){  
- document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));  
- $(nombre).classList.add("active");  
-}  
-document.querySelectorAll("[data-tab]").forEach(b=>{  
- b.addEventListener("click",()=>activarTab(b.dataset.tab));  
-});  
-  
-$("btnLogin").addEventListener("click",async()=>{  
- $("loginMsg").textContent="";  
- try{  
-  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);  
- }catch(e){$("loginMsg").textContent=e.message;}  
-});  
-$("salir").addEventListener("click",()=>signOut(auth));  
-  
-onAuthStateChanged(auth,async user=>{  
- if(!user){  
-  $("login").style.display="block";  
-  $("panel").style.display="none";  
-  return;  
- }  
- if(user.uid!==ADMIN_UID){  
-  await signOut(auth);  
-  $("loginMsg").textContent="Acceso denegado. Esta cuenta no es administradora.";  
-  return;  
- }  
- $("login").style.display="none";  
- $("panel").style.display="block";  
- $("bienvenida").textContent="Sesión iniciada: "+user.email;  
- await actualizarTodo();  
-});  
-  
-async function actualizarTodo(){  
- limpiarError();  
- try{  
-  await Promise.all([  
-   cargarResumen(),cargarLotes(),cargarVendedoras(),  
-   cargarPremios(),cargarGanadores(),cargarHistorial()  
-  ]);  
- }catch(e){mostrarError(e);}  
-}  
-$("recargar").addEventListener("click",actualizarTodo);  
-  
-async function cargarResumen(){  
- const [lotesSnap,ventasSnap]=await Promise.all([  
-  getDocs(collection(db,"lotes")),  
-  getDocs(collection(db,"ventas"))  
- ]);  
- let disponibles=0,vendidos=0,recaudado=0;  
- lotesSnap.forEach(d=>{  
-  const x=d.data();  
-  disponibles+=Number(x.disponibles||0);  
- });  
- ventasSnap.forEach(d=>{  
-  const x=d.data();  
-  vendidos+=Number(x.cantidad||0);  
-  recaudado+=Number(x.total||0);  
- });  
- stockActual=disponibles;  
- $("stock").textContent=disponibles;  
- $("vendidos").textContent=vendidos;  
- $("recaudacion").textContent=dinero(recaudado);  
-}  
-  
-$("crearLote").addEventListener("click",async()=>{  
- const cantidad=Number($("cantidadLote").value);  
- $("loteMsg").textContent="";  
- if(!Number.isInteger(cantidad)||cantidad<1){  
-  $("loteMsg").textContent="Ingresá una cantidad válida.";  
-  return;  
- }  
- const id="LOTE-"+Date.now();  
- try{  
-  await setDoc(doc(db,"lotes",id),{  
-   id,cantidadInicial:cantidad,disponibles:cantidad,  
-   asignados:0,vendidos:0,creadoPor:auth.currentUser.uid,  
-   fechaCreacion:new Date().toISOString()  
-  });  
-  $("cantidadLote").value="";  
-  $("loteMsg").textContent="Lote creado correctamente: "+id;  
-  await cargarResumen();  
-  await cargarLotes();  
- }catch(e){$("loteMsg").textContent=e.message;}  
-});  
-  
-async function cargarLotes(){  
- const box=$("listaLotes");  
- box.textContent="Cargando lotes...";  
- const snap=await getDocs(collection(db,"lotes"));  
- box.replaceChildren();  
- if(snap.empty){box.textContent="Todavía no hay lotes creados.";return;}  
- snap.forEach(d=>{  
-  const x=d.data();  
-  const c=document.createElement("div");  
-  c.className="card";  
-  c.textContent=`${d.id} · Inicial: ${x.cantidadInicial||0} · Disponibles: ${x.disponibles||0} · Asignados: ${x.asignados||0} · Vendidos: ${x.vendidos||0}`;  
-  box.appendChild(c);  
- });  
-}  
-  
-$("cantidadVenta").addEventListener("input",()=>{  
- const n=Math.max(0,Number($("cantidadVenta").value)||0);  
- $("totalVenta").textContent=dinero(n*PRECIO);  
-});  
-  
-$("vender").addEventListener("click",async()=>{  
- const cantidad=Number($("cantidadVenta").value);  
- $("ventaMsg").textContent="";  
- $("resultadoVenta").style.display="none";  
- if(!Number.isInteger(cantidad)||cantidad<1){  
-  $("ventaMsg").textContent="Ingresá una cantidad válida.";  
-  return;  
- }  
- const boton=$("vender");  
- boton.disabled=true;  
- try{  
-  const ventaId="V-"+Date.now()+"-"+Math.floor(Math.random()*10000);  
-  const codigo=codigoAleatorio();  
-  const loteSnap=await getDocs(collection(db,"lotes"));  
-  let loteElegido=null;  
-  loteSnap.forEach(d=>{  
-   if(!loteElegido && Number(d.data().disponibles||0)>=cantidad)  
-    loteElegido=d;  
-  });  
-  if(!loteElegido)throw new Error("No hay suficientes tickets disponibles. Creá un lote o revisá el stock.");  
-  
-  await runTransaction(db,async tx=>{  
-   const ref=doc(db,"lotes",loteElegido.id);  
-   const actual=await tx.get(ref);  
-   if(!actual.exists())throw new Error("El lote ya no existe.");  
-   const datos=actual.data();  
-   if(Number(datos.disponibles||0)<cantidad)throw new Error("El stock cambió. Actualizá el panel.");  
-   tx.update(ref,{  
-    disponibles:Number(datos.disponibles)-cantidad,  
-    vendidos:Number(datos.vendidos||0)+cantidad  
-   });  
-   tx.set(doc(db,"tickets",codigo),{  
-    codigo,cantidad,jugadasRestantes:cantidad,usado:false,  
-    creadoPor:auth.currentUser.uid,origen:"administradora",  
-    loteId:loteElegido.id,fechaCreacion:new Date().toISOString()  
-   });  
-   tx.set(doc(db,"ventas",ventaId),{  
-    id:ventaId,codigo,cantidad,total:cantidad*PRECIO,  
-    comision:0,parteAdmin:cantidad*PRECIO,  
-    vendedorUid:auth.currentUser.uid,rol:"administradora",  
-    cobrado:true,fecha:new Date().toISOString()  
-   });  
-  });  
-  
-  const link=URL_JUEGO+"?codigo="+encodeURIComponent(codigo);  
-  $("codigoVenta").textContent=codigo;  
-  $("cantidadCodigo").textContent=cantidad+" jugada(s) autorizada(s). Total: "+dinero(cantidad*PRECIO);  
-  $("linkVenta").value=link;  
-  $("resultadoVenta").style.display="block";  
-  ultimoMensaje=`🎁 El Cofre Millonario\nTu código: ${codigo}\nCantidad: ${cantidad} tickets\n¡Ya podés jugar!\n${link}`;  
-  await cargarResumen();  
-  await cargarLotes();  
-  await cargarHistorial();  
- }catch(e){$("ventaMsg").textContent=e.message;}  
- finally{boton.disabled=false;}  
-});  
-  
-$("copiarLink").addEventListener("click",async()=>{  
- try{  
-  await navigator.clipboard.writeText($("linkVenta").value);  
-  alert("Enlace copiado.");  
- }catch(e){  
-  $("linkVenta").select();  
-  document.execCommand("copy");  
-  alert("Enlace copiado.");  
- }  
-});  
-$("whatsapp").addEventListener("click",()=>{  
- if(!ultimoMensaje)return;  
- window.open("https://wa.me/?text="+encodeURIComponent(ultimoMensaje),"_blank");  
-});  
-  
-$("actualizarVendedoras").addEventListener("click",cargarVendedoras);  
-  
-async function cargarVendedoras(){  
- const box=$("listaVendedoras");  
- box.textContent="Cargando vendedoras...";  
- const snap=await getDocs(collection(db,"vendedoras"));  
- box.replaceChildren();  
- if(snap.empty){box.textContent="No hay solicitudes registradas.";return;}  
- snap.forEach(d=>{  
-  const x=d.data();  
-  const card=document.createElement("div");  
-  card.className="card";  
-  const h=document.createElement("h3");  
-  h.textContent=x.email||"Vendedora sin correo";  
-  const p=document.createElement("p");  
-  p.textContent="UID: "+d.id;  
-  const estado=document.createElement("p");  
-  estado.textContent=x.habilitada===true?"HABILITADA":"PENDIENTE";  
-  card.append(h,p,estado);  
-  
-  const btn=document.createElement("button");  
-  btn.textContent=x.habilitada===true?"SUSPENDER VENDEDORA":"APROBAR VENDEDORA";  
-  btn.className=x.habilitada===true?"red":"green";  
-  btn.addEventListener("click",async()=>{  
-   btn.disabled=true;  
-   try{  
-    await updateDoc(doc(db,"vendedoras",d.id),{  
-     habilitada:x.habilitada!==true  
-    });  
-    await cargarVendedoras();  
-   }catch(e){alert(e.message);btn.disabled=false;}  
-  });  
-  card.appendChild(btn);  
-  
-  const saldo=document.createElement("p");  
-  saldo.textContent="Tickets asignados disponibles: "+Number(x.ticketsDisponibles||0);  
-  card.appendChild(saldo);  
-  
-  const cantidad=document.createElement("input");  
-  cantidad.type="number";cantidad.min="1";  
-  cantidad.placeholder="Cantidad para asignar";  
-  card.appendChild(cantidad);  
-  
-  const asignar=document.createElement("button");  
-  asignar.textContent="ASIGNAR TICKETS";  
-  asignar.addEventListener("click",async()=>{  
-   const n=Number(cantidad.value);  
-   if(!Number.isInteger(n)||n<1){alert("Ingresá una cantidad válida.");return;}  
-   try{  
-    const loteSnap=await getDocs(collection(db,"lotes"));  
-    let lote=null;  
-    loteSnap.forEach(z=>{  
-     if(!lote && Number(z.data().disponibles||0)>=n)lote=z;  
-    });  
-    if(!lote)throw new Error("No hay suficiente stock disponible en los lotes.");  
-    await runTransaction(db,async tx=>{  
-     const lr=doc(db,"lotes",lote.id);  
-     const vr=doc(db,"vendedoras",d.id);  
-     const [ls,vs]=await Promise.all([tx.get(lr),tx.get(vr)]);  
-     if(!ls.exists()||!vs.exists())throw new Error("No se encontró el lote o la vendedora.");  
-     const ld=ls.data(),vd=vs.data();  
-     if(Number(ld.disponibles||0)<n)throw new Error("Stock insuficiente.");  
-     tx.update(lr,{  
-      disponibles:Number(ld.disponibles)-n,  
-      asignados:Number(ld.asignados||0)+n  
-     });  
-     tx.update(vr,{  
-      ticketsDisponibles:Number(vd.ticketsDisponibles||0)+n,  
-      ticketsAsignados:Number(vd.ticketsAsignados||0)+n  
-     });  
-    });  
-    alert("Tickets asignados correctamente.");  
-    await cargarVendedoras();await cargarLotes();await cargarResumen();  
-   }catch(e){alert(e.message);}  
-  });  
-  card.appendChild(asignar);  
-  box.appendChild(card);  
- });  
-}  
-  
-async function cargarPremios(){  
- const box=$("listaPremios");  
- box.textContent="Cargando premios...";  
- const snap=await getDocs(collection(db,"configuracionPremios"));  
- const existentes={};  
- snap.forEach(d=>existentes[d.id]=d.data());  
- box.replaceChildren();  
- premiosOficiales.forEach((nombre,i)=>{  
-  const id="premio_"+i;  
-  const x=existentes[id]||{};  
-  const card=document.createElement("div");  
-  card.className="card";  
-  const label=document.createElement("label");  
-  const check=document.createElement("input");  
-  check.type="checkbox";check.style.width="auto";  
-  check.checked=x.habilitado===true;  
-  check.dataset.id=id;check.dataset.nombre=nombre;  
-  label.append(check,document.createTextNode(" "+nombre));  
-  const cantidad=document.createElement("input");  
-  cantidad.type="number";cantidad.min="0";  
-  cantidad.placeholder="Cantidad disponible";  
-  cantidad.value=Number(x.cantidad||0);  
-  cantidad.dataset.cantidad=id;  
-  card.append(label,cantidad);  
-  box.appendChild(card);  
- });  
-}  
-$("guardarPremios").addEventListener("click",async()=>{  
- try{  
-  const checks=$("listaPremios").querySelectorAll('input[type="checkbox"]');  
-  for(const check of checks){  
-   const id=check.dataset.id;  
-   const nombre=check.dataset.nombre;  
-   const cantidad=Number($("listaPremios").querySelector(`[data-cantidad="${id}"]`).value)||0;  
-   await setDoc(doc(db,"configuracionPremios",id),{  
-    nombre,habilitado:check.checked,cantidad,  
-    actualizado:new Date().toISOString()  
-   });  
-  }  
-  $("premiosMsg").textContent="Configuración guardada.";  
- }catch(e){$("premiosMsg").textContent=e.message;}  
-});  
-  
-$("actualizarGanadores").addEventListener("click",cargarGanadores);  
-async function cargarGanadores(){  
- const box=$("listaGanadores");  
- box.textContent="Cargando ganadores...";  
- const snap=await getDocs(collection(db,"ganadores"));  
- box.replaceChildren();  
- if(snap.empty){box.textContent="Todavía no hay ganadores registrados.";return;}  
- snap.forEach(d=>{  
-  const x=d.data();  
-  const card=document.createElement("div");  
-  card.className="card";  
-  const p=document.createElement("p");  
-  p.textContent=`Código: ${d.id} · Premio: ${x.premio||x.monto||"Sin detalle"} · Estado: ${x.pagado===true?"PAGADO":"PENDIENTE DE PAGO"}`;  
-  card.appendChild(p);  
-  if(x.pagado!==true){  
-   const btn=document.createElement("button");  
-   btn.className="green";btn.textContent="MARCAR COMO PAGADO";  
-   btn.addEventListener("click",async()=>{  
-    if(!confirm("¿Confirmás que este premio ya fue pagado?"))return;  
-    try{  
-     await updateDoc(doc(db,"ganadores",d.id),{  
-      pagado:true,fechaPago:new Date().toISOString()  
-     });  
-     await cargarGanadores();  
-    }catch(e){alert(e.message);}  
-   });  
-   card.appendChild(btn);  
-  }  
-  box.appendChild(card);  
- });  
-}  
-  
-$("actualizarHistorial").addEventListener("click",cargarHistorial);  
-async function cargarHistorial(){  
- const box=$("listaHistorial");  
- box.textContent="Cargando ventas...";  
- const snap=await getDocs(collection(db,"ventas"));  
- box.replaceChildren();  
- if(snap.empty){box.textContent="Todavía no hay ventas registradas.";return;}  
- const lista=[];  
- snap.forEach(d=>lista.push({id:d.id,...d.data()}));  
- lista.sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||"")));  
- lista.forEach(x=>{  
-  const card=document.createElement("div");  
-  card.className="card";  
-  const fecha=x.fecha?new Date(x.fecha).toLocaleString("es-PY"):"Sin fecha";  
-  card.textContent=`${fecha} · Código ${x.codigo||"-"} · ${x.cantidad||0} tickets · ${dinero(x.total)} · ${x.rol||"venta"}`;  
-  box.appendChild(card);  
- });  
-}  
-  
-$("recargar").addEventListener("click",actualizarTodo);  
-</script>  </body>  
-</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administración - El Cofre Millonario</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f8f0e3;margin:0;padding:14px;color:#333}
+.container{max-width:850px;margin:auto;background:white;padding:18px;border-radius:14px;box-shadow:0 3px 12px #0002}
+h1,h2{color:#79551d;text-align:center}
+input,button,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;font-size:16px}
+input,select{border:1px solid #ccc}
+button{border:0;background:#98702e;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.green{background:#20a45a}.red{background:#a83232}.gray{background:#777}.blue{background:#2563eb}
+.card{border:1px solid #ddd;border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+.info{background:#f4f0e8;padding:12px;border-radius:8px;margin:10px 0}
+.small{font-size:13px;color:#666}
+.error{color:#b00020;white-space:pre-wrap}
+.success{color:green}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.tabs button{font-size:13px;padding:10px}
+.section{display:none}
+.section.active{display:block}
+.stat{font-size:20px;font-weight:bold;color:#79551d}
+hr{border:0;border-top:1px solid #ddd;margin:18px 0}
+#panel{display:none}
+.resultado-verificar{margin-top:15px;padding:15px;border-radius:8px;background:#f0fdf4;border:1px solid #22c55e}
+.resultado-invalido{background:#fef2f2;border:1px solid #ef4444}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎁 EL COFRE MILLONARIO</h1>
+<h2>Panel de Administración</h2>
+
+<div id="login">
+<h3>Ingresar como administradora</h3>
+<input id="email" type="email" placeholder="Correo electrónico">
+<input id="password" type="password" placeholder="Contraseña">
+<button id="btnLogin">INGRESAR</button>
+<p id="loginMsg" class="error"></p>
+</div>
+
+<div id="panel">
+<p id="bienvenida" class="small"></p>
+<div class="info">
+  <div>Tickets disponibles: <span id="stock" class="stat">0</span></div>
+  <div>Tickets vendidos: <span id="vendidos" class="stat">0</span></div>
+  <div>Total premios pagados: <span id="totalPagados" class="stat">Gs. 0</span></div>
+</div>
+
+<div class="tabs">
+<button data-tab="lotes">Lotes</button>
+<button data-tab="ventas">Vender</button>
+<button data-tab="vendedoras">Vendedoras</button>
+<button data-tab="premios">Premios</button>
+<button data-tab="verificar">🔍 Verificar Código</button>
+<button data-tab="ganadores">Ganadores</button>
+<button data-tab="historial">Historial</button>
+</div>
+
+<!-- 📦 LOTES -->
+<div id="lotes" class="section active">
+<h2>📦 Crear lote de tickets</h2>
+<p>Precio por ticket: Gs. 5.000</p>
+<input id="cantidadLote" type="number" min="1" step="1" placeholder="Cantidad de tickets del lote">
+<button id="crearLote" class="green">CREAR LOTE</button>
+<p id="loteMsg"></p>
+<div id="listaLotes"></div>
+</div>
+
+<!-- 🎟️ VENTAS -->
+<div id="ventas" class="section">
+<h2>🎟️ Vender tickets</h2>
+<label>Cantidad de tickets</label>
+<input id="cantidadVenta" type="number" min="1" value="1">
+<div class="info">Total a cobrar: <strong id="totalVenta">Gs. 5.000</strong></div>
+<button id="vender" class="green">COBRAR Y GENERAR CÓDIGO</button>
+<div id="resultadoVenta" class="card" style="display:none">
+<p><strong>Código generado:</strong> <span id="codigoVenta" style="font-size:18px;color:#2563eb"></span></p>
+<p id="cantidadCodigo"></p>
+<input id="linkVenta" readonly>
+<button id="copiarLink">COPIAR ENLACE</button>
+<button id="whatsapp" class="green">ENVIAR POR WHATSAPP</button>
+</div>
+<p id="ventaMsg" class="error"></p>
+</div>
+
+<!-- 👩‍💼 VENDEDORAS -->
+<div id="vendedoras" class="section">
+<h2>👩‍💼 Solicitudes de vendedoras</h2>
+<button id="actualizarVendedoras">ACTUALIZAR LISTA</button>
+<div id="listaVendedoras">Cargando...</div>
+</div>
+
+<!-- 🏆 PREMIOS -->
+<div id="premios" class="section">
+<h2>🏆 Configuración de premios</h2>
+<p class="small">Activá o desactivá cada premio y definí cuántos están disponibles.</p>
+<div id="listaPremios"></div>
+<button id="guardarPremios" class="green">GUARDAR PREMIOS</button>
+<p id="premiosMsg"></p>
+</div>
+
+<!-- 🔍 VERIFICAR CÓDIGO — NUEVO! -->
+<div id="verificar" class="section">
+<h2>🔍 Verificar Código Ganador</h2>
+<p class="small">Pegá aquí el código que te mandó el jugador para verificar si es ganador.</p>
+<input id="codigoVerificar" type="text" placeholder="Ej: ECM-ABC123" style="text-transform:uppercase;font-size:18px;letter-spacing:2px">
+<button id="btnVerificar" class="blue">VERIFICAR CÓDIGO</button>
+<div id="resultadoVerificar"></div>
+</div>
+
+<!-- 🎉 GANADORES -->
+<div id="ganadores" class="section">
+<h2>🎉 Lista de Ganadores</h2>
+<button id="actualizarGanadores">ACTUALIZAR LISTA</button>
+<div id="listaGanadores">Cargando...</div>
+</div>
+
+<!-- 📋 HISTORIAL -->
+<div id="historial" class="section">
+<h2>📋 Historial de ventas</h2>
+<button id="actualizarHistorial">ACTUALIZAR HISTORIAL</button>
+<div id="listaHistorial">Cargando...</div>
+</div>
+
+<hr>
+<button id="recargar" class="gray">🔄 ACTUALIZAR PANEL</button>
+<button id="salir" class="red">🚪 CERRAR SESIÓN</button>
+<p id="errorGeneral" class="error"></p>
+<p class="small">El Cofre Millonario · Panel administrativo</p>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+import {
+ getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+import {
+ initializeFirestore, collection, doc, getDoc, getDocs,
+ setDoc, updateDoc, query, orderBy, limit, where
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyBg0Fl6IKr6Ow1Ckna1hcb9rWZf2WdanTM",
+ authDomain:"el-cofre-millonario.firebaseapp.com",
+ projectId:"el-cofre-millonario",
+ storageBucket:"el-cofre-millonario.firebasestorage.app",
+ messagingSenderId:"523504604815",
+ appId:"1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
+};
+
+const ADMIN_UID="Tg8WSB2eInZr8UxnIRE35T90e172";
+const URL_JUEGO="https://luzbaez321-debug.github.io/el-cofre-millonario/";
+const PRECIO=5000;
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=initializeFirestore(app,{experimentalForceLongPolling:true});
+
+const $=id=>document.getElementById(id);
+const premiosOficiales=[
+ "Ticket gratis","Gs. 10.000","Gs. 20.000","Gs. 30.000",
+ "Gs. 50.000","Gs. 100.000","Gs. 150.000","Gs. 200.000",
+ "Gs. 500.000","Gs. 1.000.000"
+];
+
+let ultimoMensaje="";
+let stockActual=0;
+
+function dinero(n){
+ return "Gs. "+Number(n||0).toLocaleString("es-PY");
+}
+function codigoAleatorio(prefijo="ECM"){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let r="";
+ const bytes=new Uint8Array(10);
+ crypto.getRandomValues(bytes);
+ for(let i=0;i<8;i++)r+=chars[bytes[i]%chars.length];
+ return prefijo+"-"+r;
+}
+function mostrarError(e){
+ $("errorGeneral").textContent=(e.code||"Error")+": "+e.message;
+}
+function limpiarError(){
+ $("errorGeneral").textContent="";
+}
+function activarTab(nombre){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ $(nombre).classList.add("active");
+}
+document.querySelectorAll("[data-tab]").forEach(b=>{
+ b.addEventListener("click",()=>activarTab(b.dataset.tab));
+});
+
+$("btnLogin").addEventListener("click",async()=>{
+ $("loginMsg").textContent="";
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){$("loginMsg").textContent="Error: Usuario o contraseña incorrectos";}
+});
+$("salir").addEventListener("click",()=>signOut(auth));
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  $("login").style.display="block";
+  $("panel").style.display="none";
+  return;
+ }
+ if(user.uid!==ADMIN_UID){
+  await signOut(auth);
+  $("loginMsg").textContent="❌ Acceso denegado. Esta cuenta no es administradora.";
+  return;
+ }
+ $("login").style.display="none";
+ $("panel").style.display="block";
+ $("bienvenida").textContent="✅ Sesión iniciada: "+user.email;
+ await actualizarTodo();
+});
+
+async function actualizarTodo(){
+ limpiarError();
+ try{
+  await Promise.all([
+   cargarResumen(),cargarLotes(),cargarVendedoras(),
+   cargarPremios(),cargarGanadores(),cargarHistorial()
+  ]);
+ }catch(e){mostrarError(e);}
+}
+$("recargar").addEventListener("click",actualizarTodo);
+
+async function cargarResumen(){
+ const [lotesSnap,ventasSnap,ganadoresSnap]=await Promise.all([
+  getDocs(collection(db,"lotes")),
+  getDocs(collection(db,"ventas")),
+  getDocs(collection(db,"ganadores"))
+ ]);
+ let disponibles=0,vendidos=0,recaudado=0,pagados=0;
+ lotesSnap.forEach(d=>{
+  const x=d.data();
+  disponibles+=Number(x.disponibles||0);
+ });
+ ventasSnap.forEach(d=>{
+  const x=d.data();
+  vendidos+=Number(x.cantidad||0);
+  recaudado+=Number(x.total||0);
+ });
+ ganadoresSnap.forEach(d=>{
+  const x=d.data();
+  if(x.pagado)pagados+=Number(x.monto||0);
+ });
+ stockActual=disponibles;
+ $("stock").textContent=disponibles;
+ $("vendidos").textContent=vendidos;
+ $("totalPagados").textContent=dinero(pagados);
+}
+
+$("crearLote").addEventListener("click",async()=>{
+ const cantidad=Number($("cantidadLote").value);
+ $("loteMsg").textContent="";
+ if(!Number.isInteger(cantidad)||cantidad<1){
+  $("loteMsg").textContent="Ingresá una cantidad válida.";
+  return;
+ }
+ const id="LOTE-"+Date.now();
+ try{
+  await setDoc(doc(db,"lotes",id),{
+   id,cantidadInicial:cantidad,disponibles:cantidad,
+   asignados:0,vendidos:0,creadoPor:auth.currentUser.uid.email,
+   fechaCreacion:new Date().toISOString()
+  });
+  $("cantidadLote").value="";
+  $("loteMsg").textContent="✅ Lote creado: "+id;
+  await cargarResumen();
+  await cargarLotes();
+ }catch(e){$("loteMsg").textContent=e.message;}
+});
+
+async function cargarLotes(){
+ const box=$("listaLotes");
+ box.textContent="Cargando lotes...";
+ const snap=await getDocs(collection(db,"lotes"));
+ box.replaceChildren();
+ if(snap.empty){box.textContent="Todavía no hay lotes creados.";return;}
+ snap.forEach(d=>{
+  const x=d.data();
+  const c=document.createElement("div");
+  c.className="card";
+  c.innerHTML=`
+    <strong>${d.id}</strong><br>
+    Inicial: ${x.cantidadInicial} | Disponibles: ${x.disponibles} | Vendidos: ${x.vendidos}<br>
+    Creado: ${x.fechaCreacion?new Date(x.fechaCreacion).toLocaleString("es-PY"):"--"}
+  `;
+  box.appendChild(c);
+ });
+}
+
+$("cantidadVenta").addEventListener("input",()=>{
+ const n=Math.max(0,Number($("cantidadVenta").value)||0);
+ $("totalVenta").textContent=dinero(n*PRECIO);
+});
+
+$("vender").addEventListener("click",async()=>{
+ const cantidad=Number($("cantidadVenta").value);
+ $("ventaMsg").textContent="";
+ $("resultadoVenta").style.display="none";
+ if(!Number.isInteger(cantidad)||cantidad<1){
+  $("ventaMsg").textContent="Ingresá una cantidad válida.";
+  return;
+ }
+ const boton=$("vender");
+ boton.disabled=true;
+ try{
+  const ventaId="V-"+Date.now();
+  const codigo=codigoAleatorio();
+  const loteSnap=await getDocs(collection(db,"lotes"));
+  let loteElegido=null,loteRef=null;
+  for(const d of loteSnap.docs){
+   const x=d.data();
+   if(Number(x.disponibles||0)>=cantidad){
+    loteElegido=x;
+    loteRef=d.ref;
+    break;
+   }
+  }
+  if(!loteElegido)throw new Error("No hay suficientes tickets disponibles. Creá un lote nuevo.");
+  await updateDoc(loteRef,{
+   disponibles:Number(loteElegido.disponibles)-cantidad,
+   vendidos:Number(loteElegido.vendidos)+cantidad
+  });
+  await setDoc(doc(db,"ventas",ventaId),{
+   codigo,cantidad,total:cantidad*PRECIO,
+   fecha:new Date().toISOString(),
+   vendedor:auth.currentUser.uid.email
+  });
+  const link=URL_JUEGO+"?ticket="+codigo;
+  $("codigoVenta").textContent=codigo;
+  $("cantidadCodigo").textContent=cantidad+" ticket(s) vendido(s)";
+  $("linkVenta").value=link;
+  $("resultadoVenta").style.display="block";
+  ultimoMensaje=`🎟️ ¡Tu ticket! Código: ${codigo}\nJugá acá: ${link}`;
+  await cargarResumen();
+ }catch(e){$("ventaMsg").textContent="❌ "+e.message;}
+ finally{boton.disabled=false;}
+});
+
+$("copiarLink").addEventListener("click",async()=>{
+ try{
+  await navigator.clipboard.writeText($("linkVenta").value);
+  alert("✅ ¡Copiado!");
+ }catch(e){alert("No se pudo copiar, copiá manualmente")}
+});
+$("whatsapp").addEventListener("click",()=>{
+ if(!ultimoMensaje)return;
+ window.open("https://wa.me/?text="+encodeURIComponent(ultimoMensaje),"_blank");
+});
+
+$("actualizarVendedoras").addEventListener("click",cargarVendedoras);
+async function cargarVendedoras(){
+ const box=$("listaVendedoras");
+ box.textContent="Cargando solicitudes...";
+ const snap=await getDocs(collection(db,"solicitudes_vendedor"));
+ box.replaceChildren();
+ if(snap.empty){box.textContent="No hay solicitudes pendientes.";return;}
+ snap.forEach(async d=>{
+  const x=d.data();
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`
+    <strong>${x.nombre||"Sin nombre"}</strong><br>
+    📧 ${x.correo||"Sin correo"}<br>
+    📱 ${x.telefono||"Sin teléfono"}<br>
+    📅 ${x.fecha?new Date(x.fecha).toLocaleString("es-PY"):"--"}
+    <div style="margin-top:8px">
+      <button class="green" id="aprob_${d.id}">✅ Aprobar</button>
+      <button class="red" id="rechazo_${d.id}">❌ Rechazar</button>
+    </div>
+  `;
+  box.appendChild(card);
+  setTimeout(()=>{
+    document.getElementById(`aprob_${d.id}`)?.addEventListener("click",async()=>{
+      await setDoc(doc(db,"vendedoras",d.id),{...x,aprobado:true,fechaAprobacion:new Date().toISOString()});
+      await updateDoc(doc(db,"solicitudes_vendedor",d.id),{aprobado:true});
+      alert("✅ Vendedora aprobada");
+      cargarVendedoras();
+    });
+    document.getElementById(`rechazo_${d.id}`)?.addEventListener("click",async()=>{
+      if(confirm("¿Segura que querés rechazar esta solicitud?")){
+        await updateDoc(doc(db,"solicitudes_vendedor",d.id),{rechazado:true});
+        alert("Solicitud rechazada");
+        cargarVendedoras();
+      }
+    });
+  },100);
+ });
+}
+
+async function cargarPremios(){
+ const box=$("listaPremios");
+ box.textContent="Cargando premios...";
+ const snap=await getDocs(collection(db,"configuracionPremios"));
+ const existentes={};
+ snap.forEach(d=>existentes[d.id]=d.data());
+ box.replaceChildren();
+ premiosOficiales.forEach((nombre,i)=>{
+  const id="premio_"+i;
+  const x=existentes[id]||{habilitado:true,cantidad:0};
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`
+    <label style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" style="width:auto" ${x.habilitado?"checked":""} data-id="${id}">
+      <span>${nombre}</span>
+    </label>
+    Cantidad disponible: <input type="number" min="0" value="${x.cantidad
