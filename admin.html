@@ -429,3 +429,106 @@ async function cargarVendedoras(){
     alert("Tickets asignados correctamente.");
     await cargarVendedoras();await cargarLotes();await cargarResumen();
    }catch(e){alert(e.message);
+    alert("Tickets asignados correctamente.");
+    await cargarVendedoras();
+    await cargarLotes();
+    await cargarResumen();
+  } catch(e) {
+    alert(e.message);
+  }
+});
+card.appendChild(asignar);
+});
+}
+
+async function cargarPremios(){
+  const box=$("listaPremios");
+  box.textContent="Cargando premios...";
+  const snap=await getDocs(collection(db,"premios"));
+  box.replaceChildren();
+  if(snap.empty){
+    premiosOficiales.forEach(nombre=>{
+      const d=document.createElement("div");
+      d.className="card";
+      d.innerHTML=`
+        <label><input type="checkbox" checked> ${nombre}</label>
+        <br>Cantidad disponible: <input type="number" value="0" min="0" style="width:100px">
+      `;
+      box.appendChild(d);
+    });
+    return;
+  }
+  snap.forEach(d=>{
+    const x=d.data();
+    const item=document.createElement("div");
+    item.className="card";
+    item.innerHTML=`
+      <label><input type="checkbox" ${x.activo===false?"":"checked"}> ${x.nombre}</label>
+      <br>Cantidad disponible: <input type="number" value="${x.cantidad||0}" min="0" style="width:100px">
+    `;
+    box.appendChild(item);
+  });
+}
+$("guardarPremios").addEventListener("click",async()=>{
+  $("premiosMsg").textContent="Guardando...";
+  try{
+    const items=$("listaPremios").children;
+    for(let i=0;i<items.length;i++){
+      const checkbox=items[i].querySelector("input[type=checkbox]");
+      const inputCantidad=items[i].querySelector("input[type=number]");
+      await setDoc(doc(db,"premios",`premio${i}`),{
+        nombre:premiosOficiales[i],
+        activo:checkbox.checked,
+        cantidad:Number(inputCantidad.value)
+      });
+    }
+    $("premiosMsg").textContent="✅ Premios guardados correctamente.";
+  }catch(e){
+    $("premiosMsg").textContent="Error: "+e.message;
+  }
+});
+
+async function cargarGanadores(){
+  const box=$("listaGanadores");
+  box.textContent="Cargando ganadores...";
+  const snap=await getDocs(query(collection(db,"ganadores"),orderBy("fecha","desc"),limit(20)));
+  box.replaceChildren();
+  if(snap.empty){box.textContent="Todavía no hay ganadores.";return;}
+  snap.forEach(d=>{
+    const x=d.data();
+    const c=document.createElement("div");
+    c.className="card";
+    c.innerHTML=`
+      <strong>${x.premio}</strong><br>
+      Código: ${x.codigo}<br>
+      Fecha: ${x.fecha?.toDate ? x.fecha.toDate().toLocaleString("es-PY") : "Sin fecha"}
+    `;
+    box.appendChild(c);
+  });
+}
+
+async function cargarHistorial(){
+  const box=$("listaHistorial");
+  box.textContent="Cargando historial...";
+  const snap=await getDocs(query(collection(db,"ventas"),orderBy("fecha","desc"),limit(30)));
+  box.replaceChildren();
+  if(snap.empty){box.textContent="Todavía no hay ventas registradas.";return;}
+  snap.forEach(d=>{
+    const x=d.data();
+    const c=document.createElement("div");
+    c.className="card";
+    c.innerHTML=`
+      Código: ${x.codigo}<br>
+      Cantidad: ${x.cantidad} ticket(s) — Total: ${dinero(x.total)}<br>
+      Fecha: ${x.fecha?.toDate ? x.fecha.toDate().toLocaleString("es-PY") : "Sin fecha"}
+    `;
+    box.appendChild(c);
+  });
+}
+
+cargarPremios();
+cargarGanadores();
+cargarHistorial();
+</script>
+</body>
+</html>
