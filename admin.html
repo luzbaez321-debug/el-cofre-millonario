@@ -147,7 +147,7 @@ const PARTE_ADMIN=3500;
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-const db=initializeFirestore(app,{experimentalForceLongPolling:true},"elcofrem");
+const db=initializeFirestore(app,{experimentalForceLongPolling:true});
 
 const $=id=>document.getElementById(id);
 const premiosOficiales=[
@@ -416,16 +416,4 @@ async function cargarVendedoras(){
      const [ls,vs]=await Promise.all([tx.get(lr),tx.get(vr)]);
      if(!ls.exists()||!vs.exists())throw new Error("No se encontró el lote o la vendedora.");
      const ld=ls.data(),vd=vs.data();
-     if(Number(ld.disponibles||0)<n)throw new Error("Stock insuficiente.");
-     tx.update(lr,{
-      disponibles:Number(ld.disponibles)-n,
-      asignados:Number(ld.asignados||0)+n
-     });
-     tx.update(vr,{
-      ticketsDisponibles:Number(vd.ticketsDisponibles||0)+n,
-      ticketsAsignados:Number(vd.ticketsAsignados||0)+n
-     });
-    });
-    alert("Tickets asignados correctamente.");
-    await cargarVendedoras();await cargarLotes();await cargarResumen();
-   }catch(e){alert(e
+     if(Number(ld.disponibles||0)<n)throw new Error("Stock insuf
