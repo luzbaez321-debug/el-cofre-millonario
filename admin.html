@@ -403,20 +403,46 @@ async function cargarVendedoras(){
 }
 
 async function cargarPremios(){
- const box=$("listaPremios");
- box.textContent="Cargando premios...";
- const snap=await getDocs(collection(db,"configuracionPremios"));
- const existentes={};
- snap.forEach(d=>existentes[d.id]=d.data());
- box.replaceChildren();
- premiosOficiales.forEach((nombre,i)=>{
-  const id="premio_"+i;
-  const x=existentes[id]||{habilitado:true,cantidad:0};
-  const card=document.createElement("div");
-  card.className="card";
-  card.innerHTML=`
-    <label style="display:flex;align-items:center;gap:8px">
-      <input type="checkbox" style="width:auto" ${x.habilitado?"checked":""} data-id="${id}">
-      <span>${nombre}</span>
-    </label>
-    Cantidad disponible: <input type="number" min="0" value="${x.cantidad
+  const box=$("listaPremios");
+  box.textContent="Cargando premios...";
+  const snap=await getDocs(collection(db,"configuracionPremios"));
+  const existentes={};
+  snap.forEach(d=>existentes[d.id]=d.data());
+  box.replaceChildren();
+  premiosOficiales.forEach((nombre,i)=>{
+    const id="premio_"+i;
+    const x=existentes[id]||{habilitado:true,cantidad:0};
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`
+      <label style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" style="width:auto" ${x.habilitado?"checked":""} data-id="${id}">
+        <span>${nombre}</span>
+      </label>
+      Cantidad disponible: <input type="number" min="0" value="${Number(x.cantidad)||0}" data-cant="${id}">
+    `;
+    box.appendChild(card);
+  });
+}
+
+$("guardarPremios")?.addEventListener("click",async()=>{
+  const checks=document.querySelectorAll("#listaPremios input[type='checkbox']");
+  for(const chk of checks){
+    const id=chk.dataset.id;
+    const idx=Number(id.replace("premio_",""));
+    const cantInput=document.querySelector(`#listaPremios input[data-cant='${id}']`);
+    await setDoc(doc(db,"configuracionPremios",id),{
+      nombre:premiosOficiales[idx]||id,
+      habilitado:chk.checked,
+      cantidad:Number(cantInput?.value)||0
+    });
+  }
+  alert("✅ Configuración de premios guardada");
+  cargarPremios();
+});
+
+cargarVendedoras();
+cargarPremios();
+</script>
+</body>
+</html>
