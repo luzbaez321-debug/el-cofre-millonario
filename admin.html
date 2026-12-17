@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -54,6 +53,7 @@
       cursor: not-allowed;
     }
 
+    .btn-verde { background: #25d366; color: #fff; }
     .salir { background: #777; }
 
     .tarjeta {
@@ -107,12 +107,25 @@
     <input type="password" id="password" placeholder="Contraseña">
 
     <button id="btnIngresar">Ingresar</button>
-    <p id="mensajeLogin"></p>
+    <p id="mensajeLogin" class="error"></p>
   </div>
 
   <div id="panel">
 
-    <p id="bienvenida"></p>
+    <p id="bienvenida" class="pequeno"></p>
+
+    <h2>🎟️ Crear Ticket de Juego</h2>
+    <div class="info">
+      <input type="text" id="clienteNombre" placeholder="Nombre o teléfono del jugador (opcional)">
+      <button id="btnCrearTicket" class="btn-verde">Generar Nuevo Ticket (1 jugada)</button>
+
+      <div id="resultadoTicket" style="display:none; margin-top: 12px;">
+        <p><strong>Código del Ticket:</strong> <span id="codigoGenerado"></span></p>
+        <input type="text" id="linkGenerado" readonly>
+        <button id="btnCopiarLink">📋 Copiar enlace del ticket</button>
+        <button id="btnEnviarWhatsApp" class="btn-verde">📱 Enviar ticket por WhatsApp</button>
+      </div>
+    </div>
 
     <button id="btnActualizar">Actualizar solicitudes</button>
     <button id="btnSalir" class="salir">Cerrar sesión</button>
@@ -146,11 +159,12 @@
   } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
   import {
-    getFirestore,
+    initializeFirestore,
     collection,
-    getDocsFromServer,
+    getDocs,
     doc,
-    getDocFromServer,
+    getDoc,
+    setDoc,
     updateDoc
   } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
@@ -164,14 +178,17 @@
     appId: "1:523504604815:web:c1e0e20d7967ae3bc1c2fa"
   };
 
+  const URL_JUEGO = "https://github.io";
   const ADMIN_UID = "Tg8WSB2eInZr8UxnIRE35T90e172";
   const SELLER_TEST_UID = "7i2tcOUiQlVwmQZ9dkwicfSafxv1";
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
-  // Conexión a la base de datos existente.
-  const db = getFirestore(app, "elcofrem");
+  // Conexión forzada por Long Polling a la base de datos 'elcofrem'
+  const db = initializeFirestore(app, {
+    experimentalForceLongPolling: true
+  }, "elcofrem");
 
 
   const login = document.getElementById("login");
@@ -185,42 +202,95 @@
   const pruebaDirecta = document.getElementById("pruebaDirecta");
 
 
-  document.getElementById("btnIngresar")
-    .addEventListener("click", ingresar);
+  document.getElementById("btnIngresar").addEventListener("click", ingresar);
 
-  document.getElementById("btnSalir")
-    .addEventListener("click", async () => {
-      await signOut(auth);
-    });
+  document.getElementById("btnSalir").addEventListener("click", async () => {
+    await signOut(auth);
+  });
 
-  document.getElementById("btnActualizar")
-    .addEventListener("click", cargarVendedoras);
+  document.getElementById("btnActualizar").addEventListener("click", cargarVendedoras);
+
+  document.getElementById("btnCrearTicket").addEventListener("click", crearTicket);
+
+  document.getElementById("btnCopiarLink").addEventListener("click", () => {
+    const inputLink = document.getElementById("linkGenerado");
+    inputLink.select();
+    navigator.clipboard.writeText(inputLink.value);
+    alert("¡Enlace copiado! Ya podés pegarlo en el navegador o enviarlo.");
+  });
+
+  document.getElementById("btnEnviarWhatsApp").addEventListener("click", () => {
+    const link = document.getElementById("linkGenerado").value;
+    const codigo = document.getElementById("codigoGenerado").textContent;
+    const msg = `🎁 ¡Tu ticket para El Cofre Millonario está listo!\nCódigo: ${codigo}\nIngresá aquí para jugar (válido por 1 jugada): ${link}`;
+    window.open(`https://wa.me{encodeURIComponent(msg)}`, "_blank");
+  });
+
+
+  function generarCodigoTicket() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let res = "TCK-";
+    for (let i = 0; i < 6; i++) {
+      res += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return res;
+  }
+
+  async function crearTicket() {
+    const btn = document.getElementById("btnCrearTicket");
+    const cliente = document.getElementById("clienteNombre").value.trim();
+
+    btn.disabled = true;
+    btn.textContent = "Generando ticket...";
+    mensajeError.textContent = "";
+
+    try {
+      const codigo = generarCodigoTicket();
+
+      await setDoc(doc(db, "tickets", codigo), {
+        codigo: codigo,
+        cliente: cliente || "Sin especificar",
+        usado: false,
+        creadoPor: auth.currentUser.uid,
+        fechaCreacion: new Date().toISOString()
+      });
+
+      const enlaceCompleto = `${URL_JUEGO}?ticket=${codigo}`;
+
+      document.getElementById("codigoGenerado").textContent = codigo;
+      document.getElementById("linkGenerado").value = enlaceCompleto;
+      document.getElementById("resultadoTicket").style.display = "block";
+      document.getElementById("clienteNombre").value = "";
+
+    } catch (error) {
+      mensajeError.textContent = "Error al crear ticket: " + error.code + " - " + error.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generar Nuevo Ticket (1 jugada)";
+    }
+  }
 
 
   async function ingresar() {
-
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
     mensajeLogin.textContent = "";
 
     if (!email || !password) {
-      mensajeLogin.textContent =
-        "Completá el correo y la contraseña.";
+      mensajeLogin.textContent = "Completá el correo y la contraseña.";
       return;
     }
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (error) {
-      mensajeLogin.textContent =
-        "Error al ingresar: " + error.code + " - " + error.message;
+      mensajeLogin.textContent = "Error al ingresar: " + error.code + " - " + error.message;
     }
   }
 
 
   onAuthStateChanged(auth, async (user) => {
-
     if (!user) {
       login.style.display = "block";
       panel.style.display = "none";
@@ -229,8 +299,7 @@
 
     if (user.uid !== ADMIN_UID) {
       await signOut(auth);
-      mensajeLogin.textContent =
-        "Acceso denegado. Esta cuenta no es la administradora.";
+      mensajeLogin.textContent = "Acceso denegado. Esta cuenta no es la administradora.";
       return;
     }
 
@@ -245,38 +314,30 @@
 
 
   async function cargarVendedoras() {
-
-    listaVendedoras.textContent = "Consultando servidor de Firebase...";
+    listaVendedoras.textContent = "Consultando Firestore...";
     mensajeError.textContent = "";
 
     conexion.textContent =
-      "Proyecto configurado: " + firebaseConfig.projectId +
-      " | Base de datos: elcofrem";
+      "Proyecto: " + firebaseConfig.projectId + " | Base de datos: elcofrem";
 
-    cantidad.textContent = "Consultando servidor...";
+    cantidad.textContent = "Consultando...";
     pruebaDirecta.textContent = "Consultando UID de prueba...";
 
     try {
-
       const referencia = collection(db, "vendedoras");
-      const resultado = await getDocsFromServer(referencia);
+      const resultado = await getDocs(referencia);
 
-      conexion.textContent =
-        "Conexión con Firestore: consulta al servidor exitosa.";
-
-      cantidad.textContent =
-        "Cantidad de registros confirmados por el servidor: " +
-        resultado.size;
+      conexion.textContent = "Conexión con Firestore: exitosa.";
+      cantidad.textContent = "Cantidad de registros encontrados: " + resultado.size;
 
       listaVendedoras.replaceChildren();
 
       if (resultado.empty) {
         listaVendedoras.textContent =
-          "El servidor confirmó que la colección vendedoras no tiene documentos.";
+          "La colección vendedoras no tiene documentos todavía.";
       }
 
       resultado.forEach((documento) => {
-
         const datos = documento.data();
 
         const tarjeta = document.createElement("div");
@@ -289,135 +350,3 @@
         id.textContent = "ID del documento: " + documento.id;
 
         const uid = document.createElement("p");
-        uid.textContent =
-          "UID guardado: " + (datos.uid || "No tiene campo UID");
-
-        const estado = document.createElement("p");
-        estado.className = "estado";
-
-        estado.textContent = datos.habilitada === true
-          ? "Estado: HABILITADA"
-          : "Estado: PENDIENTE";
-
-        if (datos.habilitada === true) {
-          estado.className = "estado aprobada";
-        }
-
-        const fecha = document.createElement("p");
-        fecha.className = "pequeno";
-        fecha.textContent =
-          "Fecha de registro: " +
-          (datos.fechaRegistro || "No registrada");
-
-        tarjeta.append(titulo, id, uid, estado, fecha);
-
-        if (datos.habilitada !== true) {
-
-          const boton = document.createElement("button");
-          boton.textContent = "Aprobar vendedora";
-
-          boton.addEventListener("click", async () => {
-            await aprobarVendedora(documento.id, boton);
-          });
-
-          tarjeta.appendChild(boton);
-        }
-
-        listaVendedoras.appendChild(tarjeta);
-      });
-
-
-      try {
-
-        const referenciaPrueba = doc(
-          db,
-          "vendedoras",
-          SELLER_TEST_UID
-        );
-
-        const documentoPrueba =
-          await getDocFromServer(referenciaPrueba);
-
-        if (documentoPrueba.exists()) {
-
-          const datos = documentoPrueba.data();
-
-          pruebaDirecta.textContent =
-            "Documento encontrado. Correo: " +
-            (datos.email || "Sin correo") +
-            ". Habilitada: " +
-            (datos.habilitada === true ? "Sí" : "No");
-
-        } else {
-
-          pruebaDirecta.textContent =
-            "El servidor respondió: no existe un documento con el UID de prueba.";
-
-        }
-
-      } catch (error) {
-
-        pruebaDirecta.textContent =
-          "Error de consulta directa: " +
-          error.code + " - " + error.message;
-      }
-
-    } catch (error) {
-
-      conexion.textContent =
-        "No se pudo confirmar la conexión con Firestore.";
-
-      cantidad.textContent =
-        "Consulta al servidor fallida.";
-
-      pruebaDirecta.textContent =
-        "No se pudo completar la consulta.";
-
-      listaVendedoras.textContent =
-        "No fue posible cargar las solicitudes.";
-
-      mensajeError.textContent =
-        "Error de Firebase: " +
-        error.code + " - " + error.message;
-
-    }
-  }
-
-
-  async function aprobarVendedora(id, boton) {
-
-    const user = auth.currentUser;
-
-    if (!user || user.uid !== ADMIN_UID) {
-      alert("No tenés permiso para realizar esta acción.");
-      return;
-    }
-
-    boton.disabled = true;
-    boton.textContent = "Aprobando...";
-
-    try {
-
-      await updateDoc(doc(db, "vendedoras", id), {
-        habilitada: true
-      });
-
-      alert("Vendedora habilitada correctamente.");
-
-      await cargarVendedoras();
-
-    } catch (error) {
-
-      boton.disabled = false;
-      boton.textContent = "Aprobar vendedora";
-
-      mensajeError.textContent =
-        "Error al aprobar: " +
-        error.code + " - " + error.message;
-    }
-  }
-
-</script>
-
-</body>
-</html>
